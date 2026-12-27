@@ -1,0 +1,3569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RefundFlow — PayBridge Smart Refund Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-app: #F8FAFC;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F1F5F9;
+      --bg-hover: #F8FAFC;
+      --navy-950: #0A192F;
+      --navy-900: #0F172A;
+      --navy-800: #1E293B;
+      --navy-700: #334155;
+      --blue-600: #2563EB;
+      --blue-700: #1D4ED8;
+      --blue-50: #EFF6FF;
+      --blue-100: #DBEAFE;
+      --green-700: #047857;
+      --green-600: #059669;
+      --green-50: #ECFDF5;
+      --green-200: #A7F3D0;
+      --amber-700: #B45309;
+      --amber-600: #D97706;
+      --amber-50: #FFFBEB;
+      --amber-200: #FDE68A;
+      --red-700: #B91C1C;
+      --red-600: #DC2626;
+      --red-50: #FEF2F2;
+      --red-200: #FECACA;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --sidebar-w: 252px;
+      --sidebar-collapsed-w: 72px;
+      --header-h: 60px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg-app);
+      color: var(--text-primary);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Layout Shell */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--navy-900);
+      color: #E2E8F0;
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      z-index: 40;
+      transition: width 0.2s ease, transform 0.2s ease;
+      border-right: 1px solid rgba(255,255,255,0.06);
+    }
+    .sidebar.collapsed { width: var(--sidebar-collapsed-w); }
+    .sidebar-brand {
+      height: var(--header-h);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      flex-shrink: 0;
+    }
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .brand-logo {
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      background: var(--blue-600);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: #FFF;
+      font-weight: 700;
+      font-size: 15px;
+    }
+    .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+    .brand-title { font-size: 14px; font-weight: 700; color: #FFFFFF; letter-spacing: -0.01em; }
+    .brand-sub { font-size: 11px; color: #94A3B8; font-weight: 500; }
+    .sidebar.collapsed .brand-text,
+    .sidebar.collapsed .nav-label,
+    .sidebar.collapsed .nav-badge,
+    .sidebar.collapsed .sidebar-footer-info { display: none; }
+    .sidebar.collapsed .sidebar-brand { justify-content: center; padding: 0 8px; }
+    .sidebar.collapsed .collapse-btn { position: absolute; right: -12px; top: 18px; background: var(--navy-800); border: 1px solid rgba(255,255,255,0.14); border-radius: 99px; width: 24px; height: 24px; }
+
+    .collapse-btn {
+      background: transparent;
+      border: none;
+      color: #94A3B8;
+      cursor: pointer;
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s, color 0.15s;
+    }
+    .collapse-btn:hover { background: rgba(255,255,255,0.08); color: #FFF; }
+
+    .sidebar-nav {
+      flex: 1;
+      padding: 12px 10px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .nav-section-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #64748B;
+      font-weight: 600;
+      padding: 10px 10px 4px;
+    }
+    .sidebar.collapsed .nav-section-label { display: none; }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      color: #CBD5E1;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      width: 100%;
+      text-align: left;
+      font-size: 13.5px;
+      font-weight: 500;
+      font-family: inherit;
+      transition: background 0.15s, color 0.15s;
+      position: relative;
+    }
+    .sidebar.collapsed .nav-item { justify-content: center; padding: 10px; }
+    .nav-item:hover { background: rgba(255,255,255,0.07); color: #FFFFFF; }
+    .nav-item.active { background: var(--blue-600); color: #FFFFFF; }
+    .nav-item svg { width: 18px; height: 18px; flex-shrink: 0; opacity: 0.9; }
+    .nav-label { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .nav-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 99px;
+      background: rgba(255,255,255,0.14);
+      color: #FFF;
+    }
+    .nav-badge.danger { background: var(--red-600); color: #FFF; }
+    .nav-badge.amber { background: var(--amber-600); color: #FFF; }
+
+    .sidebar-footer {
+      padding: 12px 14px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: #94A3B8;
+    }
+    .agent-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      background: #1E3A8A;
+      color: #DBEAFE;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    /* Main Column */
+    .main-wrap {
+      flex: 1;
+      margin-left: var(--sidebar-w);
+      transition: margin-left 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .sidebar.collapsed ~ .main-wrap { margin-left: var(--sidebar-collapsed-w); }
+
+    /* Top Header */
+    .topbar {
+      height: var(--header-h);
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      gap: 16px;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
+    .mobile-menu-btn {
+      display: none;
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px;
+      cursor: pointer;
+      color: var(--text-primary);
+    }
+    .global-search {
+      position: relative;
+      max-width: 340px;
+      width: 100%;
+    }
+    .global-search input {
+      width: 100%;
+      height: 36px;
+      padding: 0 12px 0 34px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      background: var(--bg-app);
+      color: var(--text-primary);
+      font-family: inherit;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .global-search input:focus { outline: none; border-color: var(--blue-600); background: #FFF; }
+    .global-search svg {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 15px;
+      height: 15px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .topbar-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .agent-switcher {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 4px 8px;
+      font-size: 12.5px;
+    }
+    .agent-switcher label { color: var(--text-muted); font-weight: 500; }
+    .agent-switcher select {
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--navy-900);
+      cursor: pointer;
+      outline: none;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+      white-space: nowrap;
+    }
+    .btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+    .btn-sm { height: 30px; padding: 0 10px; font-size: 12px; }
+    .btn-primary { background: var(--blue-600); color: #FFF; }
+    .btn-primary:hover { background: var(--blue-700); }
+    .btn-navy { background: var(--navy-900); color: #FFF; }
+    .btn-navy:hover { background: var(--navy-800); }
+    .btn-secondary { background: #FFF; border-color: var(--border-strong); color: var(--text-primary); }
+    .btn-secondary:hover { background: var(--bg-subtle); }
+    .btn-danger { background: var(--red-600); color: #FFF; }
+    .btn-danger:hover { background: var(--red-700); }
+    .btn-ghost { background: transparent; color: var(--text-secondary); }
+    .btn-ghost:hover { background: var(--bg-subtle); color: var(--text-primary); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .icon-btn {
+      position: relative;
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: #FFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--text-secondary);
+    }
+    .icon-btn:hover { background: var(--bg-subtle); color: var(--text-primary); }
+    .icon-dot {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 8px;
+      height: 8px;
+      border-radius: 99px;
+      background: var(--red-600);
+      border: 2px solid #FFF;
+    }
+
+    /* Content Container */
+    .page-content {
+      padding: 24px;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .page-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .page-title { font-size: 21px; font-weight: 700; color: var(--navy-900); letter-spacing: -0.02em; }
+    .page-subtitle { font-size: 13.5px; color: var(--text-secondary); margin-top: 2px; }
+    .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-xs);
+    }
+    .card-header {
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .card-title { font-size: 14.5px; font-weight: 600; color: var(--navy-900); }
+    .card-body { padding: 18px; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: var(--shadow-xs);
+      cursor: pointer;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .kpi-card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-sm); }
+    .kpi-label { font-size: 12px; font-weight: 500; color: var(--text-muted); display: flex; align-items: center; justify-content: space-between; }
+    .kpi-value { font-size: 22px; font-weight: 700; color: var(--navy-900); margin-top: 8px; letter-spacing: -0.02em; }
+    .kpi-meta { font-size: 11.5px; margin-top: 6px; color: var(--text-secondary); display: flex; align-items: center; gap: 4px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .grid-3-2 { display: grid; grid-template-columns: 1.6fr 1fr; gap: 16px; margin-bottom: 20px; }
+    .grid-2-1 { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 20px; }
+
+    /* Status Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+    .badge-dot { width: 6px; height: 6px; border-radius: 99px; background: currentColor; }
+    .badge-green { background: var(--green-50); color: var(--green-700); border-color: var(--green-200); }
+    .badge-amber { background: var(--amber-50); color: var(--amber-700); border-color: var(--amber-200); }
+    .badge-red { background: var(--red-50); color: var(--red-700); border-color: var(--red-200); }
+    .badge-blue { background: var(--blue-50); color: var(--blue-700); border-color: var(--blue-100); }
+    .badge-slate { background: var(--bg-subtle); color: var(--text-secondary); border-color: var(--border); }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      text-align: left;
+      padding: 10px 14px;
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      background: var(--bg-app);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-primary);
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: none; }
+    tbody tr.clickable { cursor: pointer; transition: background 0.12s; }
+    tbody tr.clickable:hover { background: var(--bg-hover); }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      background: #FFF;
+    }
+    .input, .select, .textarea {
+      height: 35px;
+      padding: 0 11px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-family: inherit;
+      color: var(--text-primary);
+      background: #FFF;
+    }
+    .textarea { height: auto; padding: 9px 11px; width: 100%; resize: vertical; }
+    .input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--blue-600); box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1); }
+    .form-group { margin-bottom: 14px; }
+    .form-label { display: block; font-size: 12.5px; font-weight: 600; color: var(--navy-800); margin-bottom: 5px; }
+    .form-hint { font-size: 11.5px; color: var(--text-muted); margin-top: 4px; }
+
+    /* Visual Timeline */
+    .timeline-track {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      position: relative;
+      padding: 12px 0 4px;
+      gap: 8px;
+      overflow-x: auto;
+    }
+    .timeline-step {
+      flex: 1;
+      min-width: 115px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      position: relative;
+    }
+    .timeline-step:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      top: 15px;
+      left: calc(50% + 18px);
+      width: calc(100% - 36px);
+      height: 2px;
+      background: var(--border-strong);
+      z-index: 1;
+    }
+    .timeline-step.done:not(:last-child)::after { background: var(--green-600); }
+    .timeline-step.issue:not(:last-child)::after { background: var(--red-200); }
+    .timeline-node {
+      width: 30px;
+      height: 30px;
+      border-radius: 99px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      z-index: 2;
+      background: #FFF;
+      border: 2px solid var(--border-strong);
+      color: var(--text-muted);
+    }
+    .timeline-step.done .timeline-node { background: var(--green-600); border-color: var(--green-600); color: #FFF; }
+    .timeline-step.current .timeline-node { background: var(--blue-600); border-color: var(--blue-600); color: #FFF; box-shadow: 0 0 0 4px var(--blue-100); }
+    .timeline-step.amber .timeline-node { background: var(--amber-600); border-color: var(--amber-600); color: #FFF; box-shadow: 0 0 0 4px var(--amber-50); }
+    .timeline-step.issue .timeline-node { background: var(--red-600); border-color: var(--red-600); color: #FFF; box-shadow: 0 0 0 4px var(--red-50); }
+    .timeline-label { font-size: 12px; font-weight: 600; color: var(--navy-900); margin-top: 8px; line-height: 1.3; }
+    .timeline-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+    /* Alerts & Callouts */
+    .callout {
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      border: 1px solid;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+    .callout-red { background: var(--red-50); border-color: var(--red-200); color: var(--red-700); }
+    .callout-amber { background: var(--amber-50); border-color: var(--amber-200); color: var(--amber-700); }
+    .callout-blue { background: var(--blue-50); border-color: var(--blue-100); color: var(--blue-700); }
+    .callout-green { background: var(--green-50); border-color: var(--green-200); color: var(--green-700); }
+    .callout-title { font-weight: 700; font-size: 13.5px; margin-bottom: 2px; }
+    .callout-desc { font-size: 13px; color: var(--text-primary); }
+
+    /* Customer Update Box */
+    .customer-update-box {
+      background: var(--bg-app);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      font-size: 13.5px;
+      color: var(--navy-900);
+      line-height: 1.55;
+    }
+
+    /* Case Management Split */
+    .case-split { display: grid; grid-template-columns: 380px 1fr; gap: 16px; align-items: start; }
+    .case-list-item {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+    .case-list-item:hover { background: var(--bg-app); }
+    .case-list-item.active { background: var(--blue-50); border-left: 3px solid var(--blue-600); }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #FFF;
+      border-radius: var(--radius-md);
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--border);
+    }
+    .modal-lg { max-width: 720px; }
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-title { font-size: 16px; font-weight: 700; color: var(--navy-900); }
+    .modal-body { padding: 20px; }
+    .modal-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      background: var(--bg-app);
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .toast {
+      background: var(--navy-900);
+      color: #FFF;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      animation: slideUp 0.18s ease;
+    }
+    .toast.success { border-left: 4px solid var(--green-600); }
+    .toast.error { border-left: 4px solid var(--red-600); }
+    .toast.info { border-left: 4px solid var(--blue-600); }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Charts */
+    .chart-legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--text-secondary); margin-top: 10px; }
+    .legend-item { display: flex; align-items: center; gap: 6px; }
+    .legend-swatch { width: 10px; height: 10px; border-radius: 2px; }
+
+    /* Store Portal Banner */
+    .portal-banner {
+      background: var(--navy-900);
+      color: #FFF;
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    /* Tabs */
+    .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 16px; overflow-x: auto; }
+    .tab-btn {
+      padding: 9px 14px;
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+    .tab-btn:hover { color: var(--text-primary); }
+    .tab-btn.active { color: var(--blue-600); border-bottom-color: var(--blue-600); }
+
+    /* Responsive */
+    .mobile-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15,23,42,0.45);
+      z-index: 35;
+    }
+    @media (max-width: 1280px) {
+      .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 1024px) {
+      .grid-2, .grid-3-2, .grid-2-1, .case-split { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      .sidebar { transform: translateX(-100%); width: var(--sidebar-w) !important; }
+      .sidebar.mobile-open { transform: translateX(0); }
+      .mobile-overlay.open { display: block; }
+      .main-wrap { margin-left: 0 !important; }
+      .mobile-menu-btn { display: flex; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .agent-switcher { display: none; }
+      .page-content { padding: 16px; }
+      .topbar { padding: 0 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Backdrop -->
+    <div id="mobileOverlay" class="mobile-overlay" onclick="toggleMobileSidebar(false)"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-left">
+          <div class="brand-logo">PB</div>
+          <div class="brand-text">
+            <span class="brand-title">RefundFlow</span>
+            <span class="brand-sub">PayBridge Ops</span>
+          </div>
+        </div>
+        <button class="collapse-btn" onclick="toggleSidebar()" title="Collapse sidebar" aria-label="Toggle sidebar">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebarNav">
+        <!-- Populated by JS -->
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="agent-avatar" id="sidebarAgentAvatar">AS</div>
+        <div class="sidebar-footer-info">
+          <div style="color:#FFF; font-weight:600;" id="sidebarAgentName">Ananya Sharma</div>
+          <div style="font-size:11px; color:#94A3B8;" id="sidebarAgentRole">Senior Refund Specialist</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" onclick="toggleMobileSidebar(true)" aria-label="Open menu">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div class="global-search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input id="globalSearchInput" type="text" placeholder="Search Refund ID, TXN ref, store, or bank code..." onkeydown="handleGlobalSearch(event)" />
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="agent-switcher" title="Switch active PayBridge agent to test Case Ownership Locking">
+            <label for="activeAgentSelect">Acting as:</label>
+            <select id="activeAgentSelect" onchange="switchActiveAgent(this.value)"></select>
+          </div>
+          <button class="icon-btn" onclick="navigate('notifications')" title="Notifications">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span id="headerNotifDot" class="icon-dot" style="display:none;"></span>
+          </button>
+          <button class="btn btn-primary" onclick="openNewRefundModal()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>New Refund</span>
+          </button>
+        </div>
+      </header>
+
+      <main id="mainContent" class="page-content">
+        <!-- Active view rendered here -->
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal Container -->
+  <div id="modalBackdrop" class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+    <div id="modalBox" class="modal"></div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script>
+    // =========================================================================
+    // 1. CONSTANTS, SEED DATA & LOCAL STORAGE PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = 'refundflow_paybridge_v1';
+
+    const STORES = [
+      { id: 'STR-01', name: 'Zayka Fresh Mart', category: 'Grocery & Quick Commerce', city: 'Bengaluru', slaHours: 48 },
+      { id: 'STR-02', name: 'Vastra Looms', category: 'Apparel & Ethnic Wear', city: 'Jaipur', slaHours: 72 },
+      { id: 'STR-03', name: 'Kinetix Electronics', category: 'Consumer Electronics', city: 'Mumbai', slaHours: 48 },
+      { id: 'STR-04', name: 'Aura Home Studio', category: 'Home Decor & Furniture', city: 'Gurugram', slaHours: 72 },
+      { id: 'STR-05', name: 'MedPlus Wellness', category: 'Pharmacy & Healthcare', city: 'Hyderabad', slaHours: 24 }
+    ];
+
+    const AGENTS = [
+      { id: 'AGT-01', name: 'Ananya Sharma', initials: 'AS', role: 'Senior Refund Specialist' },
+      { id: 'AGT-02', name: 'Rohan Verma', initials: 'RV', role: 'Bank Escalations Lead' },
+      { id: 'AGT-03', name: 'Priya Nair', initials: 'PN', role: 'Merchant Operations' },
+      { id: 'AGT-04', name: 'Kabir Malhotra', initials: 'KM', role: 'Risk & Compliance Analyst' }
+    ];
+
+    const DEFAULT_BANK_DICTIONARY = [
+      {
+        code: 'PB-ERR-101',
+        rawMessage: 'BENEFICIARY_ACCOUNT_KYC_HOLD_901: Refund credit paused pending beneficiary KYC re-verification at issuing bank.',
+        explanation: 'The customer’s bank account has a temporary KYC restriction or dormant status, preventing incoming refund credits.',
+        category: 'Compliance / KYC',
+        recommendedAction: 'Request store to collect an alternate UPI ID or updated bank confirmation letter from the customer.',
+        urgency: 'High'
+      },
+      {
+        code: 'PB-BANK-204',
+        rawMessage: 'SETTLEMENT_GATEWAY_TIMEOUT: NPCI/IMPS switch timed out awaiting acknowledgment from destination bank.',
+        explanation: 'The refund packet left PayBridge, but the receiving bank’s server did not confirm receipt within the timeout window.',
+        category: 'Network / Settlement',
+        recommendedAction: 'Wait 4 hours for auto-reconciliation, or trigger a status re-query and resubmit if unconfirmed.',
+        urgency: 'Medium'
+      },
+      {
+        code: 'PB-KYC-309',
+        rawMessage: 'INVOICE_MISMATCH_HIGH_VALUE_DECLINE: Merchant refund exceeds partial-capture validation threshold without invoice proof.',
+        explanation: 'Because this is a high-value refund, the acquiring bank requires a matching store invoice/credit note before releasing funds.',
+        category: 'Document Verification',
+        recommendedAction: 'Ask the store via Store Portal to upload the signed GST invoice and cancellation proof.',
+        urgency: 'High'
+      },
+      {
+        code: 'PB-IFSC-412',
+        rawMessage: 'ROUTING_CODE_OBSOLETE_MERGER: Destination IFSC code decommissioned following bank branch merger.',
+        explanation: 'The bank branch code on file is outdated due to a bank merger, so the refund bounced back before credit.',
+        category: 'Routing Error',
+        recommendedAction: 'Obtain the customer’s updated IFSC code or cancelled cheque via the store and resubmit.',
+        urgency: 'Critical'
+      },
+      {
+        code: 'PB-LIMIT-602',
+        rawMessage: 'DAILY_MERCHANT_REFUND_CAP_REACHED: Merchant settlement pool balance insufficient for instant batch.',
+        explanation: 'The store’s daily refund pool hit its temporary cap and is queued until the next settlement cycle.',
+        category: 'Settlement Pool',
+        recommendedAction: 'Hold for next T+1 settlement sweep or advise merchant finance team to top up reserve balance.',
+        urgency: 'Medium'
+      },
+      {
+        code: 'PB-DUP-701',
+        rawMessage: 'BANK_IDEMPOTENCY_CONFLICT: Duplicate RRN detected on acquiring gateway within 24h window.',
+        explanation: 'The acquiring bank rejected the second attempt because an earlier refund request for this reference is already active.',
+        category: 'Duplicate Prevention',
+        recommendedAction: 'Do not resubmit. Track the primary Refund ID and close any duplicate support tickets.',
+        urgency: 'High'
+      },
+      {
+        code: 'PB-TXN-518',
+        rawMessage: 'ORIGINAL_AUTH_EXPIRED_T90: Original card authorization older than 90 days; card-rail reversal disallowed.',
+        explanation: 'The original purchase is older than 90 days, so the card network no longer allows an automated reversal.',
+        category: 'Rail Limitation',
+        recommendedAction: 'Switch payout rail to NEFT/IMPS bank transfer after verifying customer bank details through the store.',
+        urgency: 'Critical'
+      },
+      {
+        code: 'PB-SETTLE-000',
+        rawMessage: 'ACK_CREDIT_POSTED_SUCCESS: Refund UTR generated and settled to beneficiary account.',
+        explanation: 'The bank confirmed that the refund amount has been successfully credited to the customer’s account.',
+        category: 'Completed',
+        recommendedAction: 'No action needed. Share UTR and confirmation update with the customer.',
+        urgency: 'Low'
+      }
+    ];
+
+    function createInitialData() {
+      // Dates relative to Dec 27, 2026
+      const refunds = [
+        {
+          id: 'RF-2026-1041',
+          storeId: 'STR-03',
+          storeName: 'Kinetix Electronics',
+          transactionRef: 'TXN-PB-884120',
+          paymentRail: 'UPI / HDFC **** 4821',
+          amount: 42500,
+          requestDate: '2026-12-21T10:15:00',
+          updatedAt: '2026-12-26T14:20:00',
+          status: 'Additional Info Required',
+          requiresAdditionalInfo: true,
+          bankCode: 'PB-KYC-309',
+          bankResponse: 'PB-KYC-309: High-value partial refund requires invoice proof',
+          assignedAgent: 'Ananya Sharma',
+          reasonForDelay: 'Awaiting signed GST invoice & cancellation note from store',
+          utr: null,
+          uploadedDocs: [],
+          internalNotes: [
+            { author: 'Ananya Sharma', time: '2026-12-24T11:30:00', text: 'Acquiring bank compliance desk flagged ₹42,500 partial reversal. Pushed doc request to Kinetix Store Portal.' }
+          ],
+          history: [
+            { stage: 'Refund Requested', time: '2026-12-21T10:15:00', note: 'Initiated by Kinetix Electronics via PayBridge API' },
+            { stage: 'Sent to Bank', time: '2026-12-21T10:22:00', note: 'Dispatched to HDFC Acquiring Switch' },
+            { stage: 'Bank Processing', time: '2026-12-22T09:10:00', note: 'Under high-value validation check' },
+            { stage: 'Additional Information Required', time: '2026-12-24T11:30:00', note: 'Bank requested GST invoice proof (PB-KYC-309)' }
+          ]
+        },
+        {
+          id: 'RF-2026-1042',
+          storeId: 'STR-02',
+          storeName: 'Vastra Looms',
+          transactionRef: 'TXN-PB-884209',
+          paymentRail: 'RuPay **** 9012 (Masked)',
+          amount: 14800,
+          requestDate: '2026-12-20T09:40:00',
+          updatedAt: '2026-12-26T16:10:00',
+          status: 'Stuck',
+          requiresAdditionalInfo: true,
+          bankCode: 'PB-IFSC-412',
+          bankResponse: 'PB-IFSC-412: Destination IFSC code obsolete after bank merger',
+          assignedAgent: 'Rohan Verma',
+          reasonForDelay: 'Customer branch IFSC decommissioned; payout bounced back',
+          utr: null,
+          uploadedDocs: [],
+          internalNotes: [
+            { author: 'Rohan Verma', time: '2026-12-25T15:00:00', text: 'Confirmed with NPCI routing table—old Syndicate Bank IFSC rejected. Waiting on store to collect new Canara IFSC.' }
+          ],
+          history: [
+            { stage: 'Refund Requested', time: '2026-12-20T09:40:00', note: 'Customer returned bridal saree order' },
+            { stage: 'Sent to Bank', time: '2026-12-20T09:45:00', note: 'Routed via IMPS refund rail' },
+            { stage: 'Bank Processing', time: '2026-12-22T14:20:00', note: 'Bounced from beneficiary bank (PB-IFSC-412)' }
+          ]
+        },
+        {
+          id: 'RF-2026-1043',
+          storeId: 'STR-01',
+          storeName: 'Zayka Fresh Mart',
+          transactionRef: 'TXN-PB-884355',
+          paymentRail: 'UPI / SBI **** 1134',
+          amount: 1840,
+          requestDate: '2026-12-26T11:20:00',
+          updatedAt: '2026-12-27T09:15:00',
+          status: 'Completed',
+          requiresAdditionalInfo: false,
+          bankCode: 'PB-SETTLE-000',
+          bankResponse: 'PB-SETTLE-000: Credited via UPI Refund Rail',
+          assignedAgent: 'Priya Nair',
+          reasonForDelay: 'None — settled within SLA',
+          utr: 'UTR636190442811',
+          uploadedDocs: [],
+          internalNotes: [],
+          history: [
+            { stage: 'Refund Requested', time: '2026-12-26T11:20:00', note: 'Out-of-stock grocery items' },
+            { stage: 'Sent to Bank', time: '2026-12-26T11:21:00', note: 'Instant UPI reversal dispatched' },
+            { stage: 'Bank Processing', time: '2026-12-26T14:00:00', note: 'Clearing acknowledged' },
+            { stage: 'Refund Completed', time: '2026-12-27T09:15:00', note: 'Settled to customer account (UTR636190442811)' }
+          ]
+        },
+        {
+          id: 'RF-2026-1044',
+          storeId: 'STR-04',
+          storeName: 'Aura Home Studio',
+          transactionRef: 'TXN-PB-884410',
+          paymentRail: 'NetBanking / ICICI **** 7740',
+          amount: 68900,
+          requestDate: '2026-12-19T16:05:00',
+          updatedAt: '2026-12-26T18:00:00',
+          status: 'Stuck',
+          requiresAdditionalInfo: false,
+          bankCode: 'PB-TXN-518',
+          bankResponse: 'PB-TXN-518: Original auth >90 days; card-rail reversal disallowed',
+          assignedAgent: 'Kabir Malhotra',
+          reasonForDelay: 'Original order older than 90 days; requires NEFT fallback',
+          utr: null,
+          uploadedDocs: [],
+          internalNotes: [
+            { author: 'Kabir Malhotra', time: '2026-12-25T10:00:00', text: 'Custom sofa order placed in Sept; 90-day card reversal window closed. Need NEFT mandate.' }
+          ],
+          history: [
+            { stage: 'Refund Requested', time: '2026-12-19T16:05:00', note: 'Damaged furniture return approved' },
+            { stage: 'Sent to Bank', time: '2026-12-19T16:12:00', note: 'Attempted card-rail reversal' },
+            { stage: 'Bank Processing', time: '2026-12-21T11:45:00', note: 'Rejected by issuer due to T+90 rule (PB-TXN-518)' }
+          ]
+        },
+        {
+          id: 'RF-2026-1045',
+          storeId: 'STR-05',
+          storeName: 'MedPlus Wellness',
+          transactionRef: 'TXN-PB-884501',
+          paymentRail: 'UPI / Axis **** 3309',
+          amount: 3250,
+          requestDate: '2026-12-23T14:15:00',
+          updatedAt: '2026-12-27T08:30:00',
+          status: 'Bank Processing',
+          requiresAdditionalInfo: false,
+          bankCode: 'PB-BANK-204',
+          bankResponse: 'PB-BANK-204: NPCI switch timeout; queued for re-query',
+          assignedAgent: 'Ananya Sharma',
+          reasonForDelay: 'Delayed NPCI acknowledgment from beneficiary bank (>72h)',
+          utr: null,
+          uploadedDocs: [],
+          internalNotes: [
+            { author: 'Ananya Sharma', time: '2026-12-26T12:15:00', text: 'Triggered T+3 reconciliation check with Axis Bank nodal desk.' }
+          ],
+          history: [
+            { stage: 'Refund Requested', time: '2026-12-23T14:15:00', note: 'Prescription order cancelled prior to dispatch' },
+            { stage: 'Sent to Bank', time: '2026-12-23T14:18:00', note: 'Sent via NPCI UPI switch' },
+            { stage: 'Bank Processing', time: '2026-12-24T09:00:00', note: 'Awaiting final credit ACK (PB-BANK-204)' }
+          ]
+        },
+        {
+          id: 'RF-2026-1046',
+          storeId: 'STR-03',
+          storeName: 'Kinetix Electronics',
+          transactionRef: 'TXN-PB-884612',
+          paymentRail: 'Visa **** 6618 (Masked)',
+          amount: 24990,
+          requestDate: '2026-12-22T12:50:00',
+          updatedAt: '2026-12-27T11:00:00',
+          status: 'Resubmitted',
+          requiresAdditionalInfo: true,
+          bankCode: 'PB-ERR-101',
+          bankResponse: 'PB-ERR-101: Alternate UPI proof submitted; awaiting bank release',
+          assignedAgent: 'Rohan Verma',
+          reasonForDelay: 'Primary account had KYC hold; resubmitted with verified alternate proof',
+          utr: null,
+          uploadedDocs: [
+            { name: 'Customer_Alternate_UPI_Declaration.pdf', uploadedAt: '2026-12-26T17:20:00', by: 'Kinetix Store Staff' }
+          ],
+          internalNotes: [
+            { author: 'Rohan Verma', time: '2026-12-26T18:05:00', text: 'Verified customer declaration uploaded by Kinetix. Re-routed to Kotak nodal payout.' }
+          ],
+          history: [
+            { stage: 'Refund Requested', time: '2026-12-22T12:50:00', note: 'Defective monitor return' },
+            { stage: 'Sent to Bank', time: '2026-12-22T13:00:00', note: 'Initial credit attempt' },
+            { stage: 'Bank Processing', time: '2026-12-23T11:20:00', note: 'Flagged for beneficiary KYC hold' },
+            { stage: 'Additional Information Required', time: '2026-12-24T10:00:00', note: 'Requested alternate payout declaration' },
+            { stage: 'Resubmitted', time: '2026-12-26T18:05:00', note: 'Document verified & resubmitted to bank' }
+          ]
+        },
+        {
+          id: 'RF-2026-1047',
+          storeId: 'STR-02',
+          storeName: 'Vastra Looms',
+          transactionRef: 'TXN-PB-884733',
+          paymentRail: 'UPI / Kotak **** 5521',
+          amount: 6490,
+          requestDate: '2026-12-25T15:30:00',
+          updatedAt: '2026-12-27T10:45:00',
+          status: 'Completed',
+          requiresAdditionalInfo: false,
+          bankCode: 'PB-SETTLE-000',
+          bankResponse: 'PB-SETTLE-000: Refund settled to beneficiary UPI',
+          assignedAgent: 'Priya Nair',
+          reasonForDelay: 'None — completed on schedule',
+          utr: 'UTR636190918204',
+          uploadedDocs: [],
+          internalNotes: [],
+          history: [
+            { stage: 'Refund Requested', time: '2026-12-25T15:30:00', note: 'Size exchange cancelled' },
+            { stage: 'Sent to Bank', time: '2026-12-25T15:32:00', note: 'Sent to Kotak switch' },
+            { stage: 'Bank Processing', time: '2026-12-26T10:15:00', note: 'Cleared' },
+            { stage: 'Refund Completed', time: '2026-12-27T10:45:00', note: 'Credited (UTR636190918204)' }
+          ]
+        },
+        {
+          id: 'RF-2026-1048',
+          storeId: 'STR-01',
+          storeName: 'Zayka Fresh Mart',
+          transactionRef: 'TXN-PB-884805',
+          paymentRail: 'UPI / ICICI **** 2049',
+          amount: 945,
+          requestDate: '2026-12-26T19:10:00',
+          updatedAt: '2026-12-27T07:20:00',
+          status: 'Completed',
+          requiresAdditionalInfo: false,
+          bankCode: 'PB-SETTLE-000',
+          bankResponse: 'PB-SETTLE-000: Instant refund posted',
+          assignedAgent: 'Priya Nair',
+          reasonForDelay: 'None — completed in 12 hrs',
+          utr: 'UTR636190220193',
+          uploadedDocs: [],
+          internalNotes: [],
+          history: [
+            { stage: 'Refund Requested', time: '2026-12-26T19:10:00', note: 'Short-delivery adjustment' },
+            { stage: 'Sent to Bank', time: '2026-12-26T19:11:00', note: 'Dispatched via UPI' },
+            { stage: 'Bank Processing', time: '2026-12-27T01:05:00', note: 'Processed in batch' },
+            { stage: 'Refund Completed', time: '2026-12-27T07:20:00', note: 'Settled (UTR636190220193)' }
+          ]
+        },
+        {
+          id: 'RF-2026-1049',
+          storeId: 'STR-04',
+          storeName: 'Aura Home Studio',
+          transactionRef: 'TXN-PB-884919',
+          paymentRail: 'Mastercard **** 8310 (Masked)',
+          amount: 31200,
+          requestDate: '2026-12-24T13:05:00',
+          updatedAt: '2026-12-26T20:15:00',
+          status: 'Bank Processing',
+          requiresAdditionalInfo: false,
+          bankCode: 'PB-LIMIT-602',
+          bankResponse: 'PB-LIMIT-602: Queued for next T+1 settlement pool sweep',
+          assignedAgent: 'Kabir Malhotra',
+          reasonForDelay: 'Store daily refund cap reached; queued for midnight sweep',
+          utr: null,
+          uploadedDocs: [],
+          internalNotes: [
+            { author: 'Kabir Malhotra', time: '2026-12-26T20:15:00', text: 'Aura Home Studio had 14 high-value returns on Dec 24. Reserve sweep scheduled tonight.' }
+          ],
+          history: [
+            { stage: 'Refund Requested', time: '2026-12-24T13:05:00', note: 'Cancelled dining lamp set' },
+            { stage: 'Sent to Bank', time: '2026-12-24T13:15:00', note: 'Queued in merchant settlement pool' },
+            { stage: 'Bank Processing', time: '2026-12-25T18:00:00', note: 'Waiting on settlement cap release (PB-LIMIT-602)' }
+          ]
+        },
+        {
+          id: 'RF-2026-1050',
+          storeId: 'STR-05',
+          storeName: 'MedPlus Wellness',
+          transactionRef: 'TXN-PB-885004',
+          paymentRail: 'UPI / HDFC **** 6492',
+          amount: 4680,
+          requestDate: '2026-12-22T17:40:00',
+          updatedAt: '2026-12-26T12:00:00',
+          status: 'Additional Info Required',
+          requiresAdditionalInfo: true,
+          bankCode: 'PB-ERR-101',
+          bankResponse: 'PB-ERR-101: Beneficiary account KYC hold',
+          assignedAgent: 'Unassigned',
+          reasonForDelay: 'Customer bank account dormant; waiting on store confirmation',
+          utr: null,
+          uploadedDocs: [],
+          internalNotes: [],
+          history: [
+            { stage: 'Refund Requested', time: '2026-12-22T17:40:00', note: 'Wellness device return' },
+            { stage: 'Sent to Bank', time: '2026-12-22T17:45:00', note: 'Dispatched via IMPS' },
+            { stage: 'Bank Processing', time: '2026-12-23T15:10:00', note: 'Returned with KYC hold' },
+            { stage: 'Additional Information Required', time: '2026-12-24T10:30:00', note: 'Store needs to share alternate customer payout proof' }
+          ]
+        },
+        {
+          id: 'RF-2026-1051',
+          storeId: 'STR-03',
+          storeName: 'Kinetix Electronics',
+          transactionRef: 'TXN-PB-885128',
+          paymentRail: 'NetBanking / SBI **** 9901',
+          amount: 54000,
+          requestDate: '2026-12-27T08:15:00',
+          updatedAt: '2026-12-27T09:00:00',
+          status: 'Sent to Bank',
+          requiresAdditionalInfo: false,
+          bankCode: 'PB-PENDING',
+          bankResponse: 'Awaiting initial acquiring bank acknowledgment',
+          assignedAgent: 'Ananya Sharma',
+          reasonForDelay: 'Within normal processing window',
+          utr: null,
+          uploadedDocs: [],
+          internalNotes: [],
+          history: [
+            { stage: 'Refund Requested', time: '2026-12-27T08:15:00', note: 'Laptop order cancelled before shipping' },
+            { stage: 'Sent to Bank', time: '2026-12-27T09:00:00', note: 'Batch transmitted to SBI gateway' }
+          ]
+        },
+        {
+          id: 'RF-2026-1052',
+          storeId: 'STR-02',
+          storeName: 'Vastra Looms',
+          transactionRef: 'TXN-PB-885240',
+          paymentRail: 'UPI / YesBank **** 4471',
+          amount: 8950,
+          requestDate: '2026-12-27T11:30:00',
+          updatedAt: '2026-12-27T11:30:00',
+          status: 'Requested',
+          requiresAdditionalInfo: false,
+          bankCode: 'PB-QUEUED',
+          bankResponse: 'Queued for next PayBridge bank dispatch',
+          assignedAgent: 'Priya Nair',
+          reasonForDelay: 'Newly requested — queued for dispatch',
+          utr: null,
+          uploadedDocs: [],
+          internalNotes: [],
+          history: [
+            { stage: 'Refund Requested', time: '2026-12-27T11:30:00', note: 'Refund logged by Vastra Looms' }
+          ]
+        },
+        {
+          id: 'RF-2026-1053',
+          storeId: 'STR-01',
+          storeName: 'Zayka Fresh Mart',
+          transactionRef: 'TXN-PB-885311',
+          paymentRail: 'UPI / HDFC **** 1082',
+          amount: 2190,
+          requestDate: '2026-12-24T08:50:00',
+          updatedAt: '2026-12-25T16:40:00',
+          status: 'Completed',
+          requiresAdditionalInfo: false,
+          bankCode: 'PB-SETTLE-000',
+          bankResponse: 'PB-SETTLE-000: Credited successfully',
+          assignedAgent: 'Ananya Sharma',
+          reasonForDelay: 'None — settled within 32 hrs',
+          utr: 'UTR636188740112',
+          uploadedDocs: [],
+          internalNotes: [],
+          history: [
+            { stage: 'Refund Requested', time: '2026-12-24T08:50:00', note: 'Perishable item quality refund' },
+            { stage: 'Sent to Bank', time: '2026-12-24T08:55:00', note: 'Dispatched via UPI' },
+            { stage: 'Bank Processing', time: '2026-12-25T11:00:00', note: 'Confirmed by issuer' },
+            { stage: 'Refund Completed', time: '2026-12-25T16:40:00', note: 'Settled (UTR636188740112)' }
+          ]
+        },
+        {
+          id: 'RF-2026-1054',
+          storeId: 'STR-04',
+          storeName: 'Aura Home Studio',
+          transactionRef: 'TXN-PB-885402',
+          paymentRail: 'RuPay **** 3180 (Masked)',
+          amount: 19750,
+          requestDate: '2026-12-21T15:10:00',
+          updatedAt: '2026-12-26T14:55:00',
+          status: 'Completed',
+          requiresAdditionalInfo: true,
+          bankCode: 'PB-SETTLE-000',
+          bankResponse: 'PB-SETTLE-000: Settled after invoice verification',
+          assignedAgent: 'Kabir Malhotra',
+          reasonForDelay: 'Resolved after invoice upload on Dec 24',
+          utr: 'UTR636189903455',
+          uploadedDocs: [
+            { name: 'Aura_GST_CreditNote_1054.pdf', uploadedAt: '2026-12-24T10:15:00', by: 'Aura Home Staff' }
+          ],
+          internalNotes: [
+            { author: 'Kabir Malhotra', time: '2026-12-24T11:00:00', text: 'Credit note matched TXN amount; cleared with acquiring desk.' }
+          ],
+          history: [
+            { stage: 'Refund Requested', time: '2026-12-21T15:10:00', note: 'Order cancelled prior to installation' },
+            { stage: 'Sent to Bank', time: '2026-12-21T15:20:00', note: 'Sent to RuPay switch' },
+            { stage: 'Bank Processing', time: '2026-12-22T12:00:00', note: 'Held for credit note verification' },
+            { stage: 'Additional Information Required', time: '2026-12-23T09:30:00', note: 'Requested GST credit note' },
+            { stage: 'Resubmitted', time: '2026-12-24T11:00:00', note: 'Store uploaded invoice; resubmitted' },
+            { stage: 'Refund Completed', time: '2026-12-26T14:55:00', note: 'Settled (UTR636189903455)' }
+          ]
+        }
+      ];
+
+      const cases = [
+        {
+          id: 'CASE-401',
+          refundId: 'RF-2026-1042',
+          title: 'Obsolete IFSC bounce — Vastra Looms ₹14,800',
+          priority: 'Critical',
+          status: 'Waiting on Store',
+          assignedAgent: 'Rohan Verma',
+          createdAt: '2026-12-25T15:05:00',
+          notes: [
+            { author: 'Rohan Verma', time: '2026-12-25T15:10:00', text: 'Contacted Vastra Looms ops desk to obtain customer’s post-merger Canara Bank IFSC.' }
+          ],
+          history: [
+            { time: '2026-12-25T15:05:00', actor: 'System', event: 'Case created automatically from bank error PB-IFSC-412' },
+            { time: '2026-12-25T15:06:00', actor: 'Rohan Verma', event: 'Claimed ownership and set priority to Critical' }
+          ]
+        },
+        {
+          id: 'CASE-402',
+          refundId: 'RF-2026-1044',
+          title: 'T+90 Card Rail Expiry — Aura Home ₹68,900 NEFT Fallback',
+          priority: 'Critical',
+          status: 'In Progress',
+          assignedAgent: 'Kabir Malhotra',
+          createdAt: '2026-12-22T09:30:00',
+          notes: [
+            { author: 'Kabir Malhotra', time: '2026-12-25T10:15:00', text: 'Preparing NEFT payout override form once customer mandate is verified.' }
+          ],
+          history: [
+            { time: '2026-12-22T09:30:00', actor: 'Kabir Malhotra', event: 'Created escalation case for 90-day card rail expiration' }
+          ]
+        },
+        {
+          id: 'CASE-403',
+          refundId: 'RF-2026-1041',
+          title: 'High-value GST invoice verification — Kinetix ₹42,500',
+          priority: 'High',
+          status: 'Waiting on Store',
+          assignedAgent: 'Ananya Sharma',
+          createdAt: '2026-12-24T11:35:00',
+          notes: [
+            { author: 'Ananya Sharma', time: '2026-12-24T11:40:00', text: 'Store portal prompt sent; SLA reminder scheduled if not uploaded in 24h.' }
+          ],
+          history: [
+            { time: '2026-12-24T11:35:00', actor: 'Ananya Sharma', event: 'Opened case linked to PB-KYC-309' }
+          ]
+        },
+        {
+          id: 'CASE-404',
+          refundId: 'RF-2026-1050',
+          title: 'Unassigned KYC Hold — MedPlus Wellness ₹4,680',
+          priority: 'High',
+          status: 'Open',
+          assignedAgent: 'Unassigned',
+          createdAt: '2026-12-24T10:35:00',
+          notes: [],
+          history: [
+            { time: '2026-12-24T10:35:00', actor: 'System', event: 'Auto-created due to missing beneficiary KYC proof' }
+          ]
+        },
+        {
+          id: 'CASE-405',
+          refundId: 'RF-2026-1045',
+          title: 'NPCI Switch Timeout Re-query — MedPlus ₹3,250',
+          priority: 'Medium',
+          status: 'Waiting on Bank',
+          assignedAgent: 'Ananya Sharma',
+          createdAt: '2026-12-26T12:15:00',
+          notes: [
+            { author: 'Ananya Sharma', time: '2026-12-26T12:20:00', text: 'Re-query batch #NPCI-892 submitted to Axis nodal team.' }
+          ],
+          history: [
+            { time: '2026-12-26T12:15:00', actor: 'Ananya Sharma', event: 'Opened bank follow-up ticket' }
+          ]
+        },
+        {
+          id: 'CASE-406',
+          refundId: 'RF-2026-1054',
+          title: 'Credit Note Cleared — Aura Home ₹19,750',
+          priority: 'Low',
+          status: 'Resolved',
+          assignedAgent: 'Kabir Malhotra',
+          createdAt: '2026-12-23T09:35:00',
+          notes: [
+            { author: 'Kabir Malhotra', time: '2026-12-26T15:00:00', text: 'UTR confirmed and store notified.' }
+          ],
+          history: [
+            { time: '2026-12-23T09:35:00', actor: 'Kabir Malhotra', event: 'Opened verification case' },
+            { time: '2026-12-26T15:00:00', actor: 'Kabir Malhotra', event: 'Marked Resolved upon bank settlement' }
+          ]
+        }
+      ];
+
+      const manualNotifications = [
+        {
+          id: 'NTF-901',
+          type: 'Duplicate Attempt',
+          severity: 'Critical',
+          title: 'Blocked duplicate refund attempt on TXN-PB-884120',
+          message: 'Kinetix Electronics attempted a second ₹42,500 request while RF-2026-1041 is active.',
+          refType: 'refund',
+          refId: 'RF-2026-1041',
+          time: '2026-12-27T10:12:00',
+          read: false
+        }
+      ];
+
+      return {
+        refunds,
+        cases,
+        bankDictionary: DEFAULT_BANK_DICTIONARY,
+        manualNotifications,
+        dismissedNotifIds: [],
+        settings: {
+          pendingThresholdHours: 48,
+          strictDuplicateLock: true,
+          activeAgent: 'Ananya Sharma',
+          portalStoreId: 'STR-03'
+        }
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.refunds) && Array.isArray(parsed.cases)) {
+            return parsed;
+          }
+        }
+      } catch (e) { console.warn('Failed to load state', e); }
+      const fresh = createInitialData();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
+      return fresh;
+    }
+
+    let appState = loadState();
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+    }
+
+    // =========================================================================
+    // 2. UI ROUTING & RUNTIME STATE
+    // =========================================================================
+    let currentView = 'dashboard';
+    let selectedRefundId = 'RF-2026-1041';
+    let selectedCaseId = 'CASE-401';
+    let sidebarCollapsed = false;
+
+    let refundFilters = {
+      search: '',
+      status: 'ALL',
+      storeId: 'ALL',
+      agent: 'ALL',
+      sortBy: 'date_desc'
+    };
+    let caseFilter = 'ALL';
+    let notifFilter = 'ALL';
+    let bankLookupInput = 'PB-KYC-309';
+    let storePortalSearch = '';
+    let storeDrawerRefundId = null;
+
+    // =========================================================================
+    // 3. UTILITIES & HELPERS
+    // =========================================================================
+    const NOW_REF = new Date('2026-12-27T16:45:00');
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatINR(num) {
+      return '₹' + Number(num || 0).toLocaleString('en-IN');
+    }
+
+    function formatDate(iso) {
+      if (!iso) return '—';
+      const d = new Date(iso);
+      return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    function formatDateTime(iso) {
+      if (!iso) return '—';
+      const d = new Date(iso);
+      return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) + ', ' +
+        d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function hoursSince(iso) {
+      const diff = NOW_REF.getTime() - new Date(iso).getTime();
+      return Math.max(0, Math.round(diff / (1000 * 60 * 60)));
+    }
+
+    function getStatusBadge(status) {
+      switch (status) {
+        case 'Completed':
+          return `<span class="badge badge-green"><span class="badge-dot"></span>Completed</span>`;
+        case 'Stuck':
+          return `<span class="badge badge-red"><span class="badge-dot"></span>Stuck / Failed</span>`;
+        case 'Additional Info Required':
+          return `<span class="badge badge-amber"><span class="badge-dot"></span>Info Required</span>`;
+        case 'Bank Processing':
+        case 'Sent to Bank':
+        case 'Requested':
+          return `<span class="badge badge-amber"><span class="badge-dot"></span>${escapeHtml(status)}</span>`;
+        case 'Resubmitted':
+          return `<span class="badge badge-blue"><span class="badge-dot"></span>Resubmitted</span>`;
+        default:
+          return `<span class="badge badge-slate">${escapeHtml(status)}</span>`;
+      }
+    }
+
+    function getPriorityBadge(p) {
+      if (p === 'Critical') return `<span class="badge badge-red">${p}</span>`;
+      if (p === 'High') return `<span class="badge badge-amber">${p}</span>`;
+      if (p === 'Medium') return `<span class="badge badge-blue">${p}</span>`;
+      return `<span class="badge badge-slate">${escapeHtml(p)}</span>`;
+    }
+
+    function getCaseStatusBadge(s) {
+      if (s === 'Resolved') return `<span class="badge badge-green">${s}</span>`;
+      if (s === 'Waiting on Store' || s === 'Waiting on Bank') return `<span class="badge badge-amber">${s}</span>`;
+      if (s === 'Open') return `<span class="badge badge-red">${s}</span>`;
+      return `<span class="badge badge-blue">${escapeHtml(s)}</span>`;
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = `toast ${type}`;
+      el.innerHTML = `<span>${escapeHtml(msg)}</span>`;
+      container.appendChild(el);
+      setTimeout(() => { el.remove(); }, 3200);
+    }
+
+    function copyText(text, label = 'Copied to clipboard') {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(label, 'success')).catch(() => fallbackCopy(text, label));
+      } else {
+        fallbackCopy(text, label);
+      }
+    }
+
+    function fallbackCopy(text, label) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast(label, 'success');
+    }
+
+    function interpretBankMessage(input) {
+      const q = (input || '').trim().toLowerCase();
+      if (!q) return null;
+      // Direct code match
+      const direct = appState.bankDictionary.find(b => b.code.toLowerCase() === q || q.includes(b.code.toLowerCase()));
+      if (direct) return direct;
+      // Keyword match
+      if (q.includes('kyc') || q.includes('dormant') || q.includes('beneficiary')) return appState.bankDictionary.find(b => b.code === 'PB-ERR-101');
+      if (q.includes('timeout') || q.includes('npci') || q.includes('switch')) return appState.bankDictionary.find(b => b.code === 'PB-BANK-204');
+      if (q.includes('invoice') || q.includes('high-value') || q.includes('mismatch')) return appState.bankDictionary.find(b => b.code === 'PB-KYC-309');
+      if (q.includes('ifsc') || q.includes('merger') || q.includes('routing')) return appState.bankDictionary.find(b => b.code === 'PB-IFSC-412');
+      if (q.includes('cap') || q.includes('pool') || q.includes('limit')) return appState.bankDictionary.find(b => b.code === 'PB-LIMIT-602');
+      if (q.includes('duplicate') || q.includes('idempotency')) return appState.bankDictionary.find(b => b.code === 'PB-DUP-701');
+      if (q.includes('90') || q.includes('expired') || q.includes('neft')) return appState.bankDictionary.find(b => b.code === 'PB-TXN-518');
+      if (q.includes('settled') || q.includes('utr') || q.includes('success')) return appState.bankDictionary.find(b => b.code === 'PB-SETTLE-000');
+
+      return {
+        code: 'LOCAL-UNMAPPED',
+        rawMessage: input,
+        explanation: 'This bank response is not in PayBridge’s known error dictionary yet. It likely indicates a custom acquiring bank hold or manual review flag.',
+        category: 'Unclassified Bank Response',
+        recommendedAction: 'Create a Support Case assigned to Bank Escalations and request raw gateway trace details.',
+        urgency: 'Medium'
+      };
+    }
+
+    function generateCustomerUpdate(refund, tone = 'standard') {
+      const amt = formatINR(refund.amount);
+      if (refund.status === 'Completed') {
+        return `Hello! Great news — your refund of ${amt} for your ${refund.storeName} order (${refund.transactionRef}) has been completed. Your bank reference UTR is ${refund.utr || 'available on your statement'}. It should reflect in your account shortly.`;
+      }
+      if (refund.status === 'Additional Info Required') {
+        if (tone === 'empathetic') {
+          return `Hi there, we sincerely appreciate your patience regarding your ${amt} refund from ${refund.storeName}. Your refund request has been received. The bank has requested additional verification, and our team is working on it. We will update you when the bank responds.`;
+        }
+        return `Your refund request of ${amt} for ${refund.storeName} (${refund.transactionRef}) has been received. The bank has requested additional verification, and our team is working on it. We will update you as soon as the bank responds.`;
+      }
+      if (refund.status === 'Stuck') {
+        return `Update on your ${amt} refund from ${refund.storeName}: The receiving bank flagged a routing/verification issue while processing your refund (${refund.id}). Our PayBridge specialist team is actively coordinating with ${refund.storeName} and the bank to re-route your payout safely.`;
+      }
+      if (refund.status === 'Resubmitted') {
+        return `Good news regarding your ${amt} refund from ${refund.storeName}: The additional verification requested by the bank has been submitted and confirmed. Your refund (${refund.id}) is now back with the bank for final credit.`;
+      }
+      return `Your refund request of ${amt} from ${refund.storeName} (${refund.id}) is currently in progress (${refund.status}). Banks typically take 2–4 business days to post credits. We are monitoring it closely and will notify you once settled.`;
+    }
+
+    // =========================================================================
+    // 4. SMART NOTIFICATIONS ENGINE
+    // =========================================================================
+    function computeSmartNotifications() {
+      const items = [...appState.manualNotifications];
+      const thresholdHrs = Number(appState.settings.pendingThresholdHours || 48);
+
+      appState.refunds.forEach(r => {
+        const ageHrs = hoursSince(r.requestDate);
+        // 1. Pending beyond configured threshold
+        if (r.status !== 'Completed' && ageHrs > thresholdHrs) {
+          const id = `AUTO-THRESH-${r.id}`;
+          items.push({
+            id,
+            type: 'Threshold Exceeded',
+            severity: ageHrs > thresholdHrs * 1.5 ? 'Critical' : 'High',
+            title: `${r.id} pending for ${ageHrs}h (>${thresholdHrs}h SLA)`,
+            message: `${r.storeName} • ${formatINR(r.amount)} currently in "${r.status}".`,
+            refType: 'refund',
+            refId: r.id,
+            time: r.updatedAt,
+            read: appState.dismissedNotifIds.includes(id)
+          });
+        }
+        // 2. Missing documents
+        if (r.status === 'Additional Info Required' && (!r.uploadedDocs || r.uploadedDocs.length === 0)) {
+          const id = `AUTO-DOC-${r.id}`;
+          items.push({
+            id,
+            type: 'Missing Documents',
+            severity: 'High',
+            title: `Missing store document for ${r.id}`,
+            message: `${r.storeName} needs to upload verification proof (${r.bankCode}).`,
+            refType: 'refund',
+            refId: r.id,
+            time: r.updatedAt,
+            read: appState.dismissedNotifIds.includes(id)
+          });
+        }
+        // 3. Bank rejection / stuck
+        if (r.status === 'Stuck') {
+          const id = `AUTO-BANK-${r.id}`;
+          items.push({
+            id,
+            type: 'Bank Rejection',
+            severity: 'Critical',
+            title: `Bank rejection on ${r.id} (${r.bankCode})`,
+            message: r.reasonForDelay,
+            refType: 'refund',
+            refId: r.id,
+            time: r.updatedAt,
+            read: appState.dismissedNotifIds.includes(id)
+          });
+        }
+      });
+
+      // 4. Unassigned cases
+      appState.cases.forEach(c => {
+        if (c.assignedAgent === 'Unassigned' && c.status !== 'Resolved') {
+          const id = `AUTO-UNASSIGN-${c.id}`;
+          items.push({
+            id,
+            type: 'Unassigned Case',
+            severity: 'High',
+            title: `${c.id} has no assigned support agent`,
+            message: c.title,
+            refType: 'case',
+            refId: c.id,
+            time: c.createdAt,
+            read: appState.dismissedNotifIds.includes(id)
+          });
+        }
+      });
+
+      return items.sort((a, b) => new Date(b.time) - new Date(a.time));
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION & SHELL RENDERING
+    // =========================================================================
+    function renderNavigation() {
+      const allNotifs = computeSmartNotifications();
+      const unreadCount = allNotifs.filter(n => !n.read).length;
+      const stuckCount = appState.refunds.filter(r => r.status === 'Stuck' || r.status === 'Additional Info Required').length;
+      const openCases = appState.cases.filter(c => c.status !== 'Resolved').length;
+
+      const items = [
+        { section: 'Operations' },
+        { id: 'dashboard', label: 'Dashboard', icon: '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>' },
+        { id: 'all-refunds', label: 'All Refunds', badge: appState.refunds.length, icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>' },
+        { id: 'stuck-refunds', label: 'Stuck Refunds', badge: stuckCount, badgeClass: 'danger', icon: '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>' },
+        { id: 'cases', label: 'Case Management', badge: openCases, badgeClass: 'amber', icon: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>' },
+        { section: 'Intelligence & Comms' },
+        { id: 'bank-intelligence', label: 'Bank Intelligence', icon: '<path d="M3 21h18"/><path d="M3 10h18"/><path d="M5 6l7-3 7 3"/><path d="M4 10v11"/><path d="M20 10v11"/><path d="M8 14v3"/><path d="M12 14v3"/><path d="M16 14v3"/>' },
+        { id: 'notifications', label: 'Notifications', badge: unreadCount, badgeClass: unreadCount > 0 ? 'danger' : '', icon: '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>' },
+        { id: 'store-portal', label: 'Store Portal', icon: '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>' },
+        { section: 'Insights' },
+        { id: 'analytics', label: 'Analytics', icon: '<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>' },
+        { id: 'settings', label: 'Settings', icon: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>' }
+      ];
+
+      const activeKey = currentView === 'refund-detail' ? 'all-refunds' : currentView;
+      document.getElementById('sidebarNav').innerHTML = items.map(item => {
+        if (item.section) return `<div class="nav-section-label">${item.section}</div>`;
+        const isActive = activeKey === item.id;
+        return `
+          <button class="nav-item ${isActive ? 'active' : ''}" onclick="navigate('${item.id}')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${item.icon}</svg>
+            <span class="nav-label">${item.label}</span>
+            ${item.badge !== undefined && item.badge > 0 ? `<span class="nav-badge ${item.badgeClass || ''}">${item.badge}</span>` : ''}
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('headerNotifDot').style.display = unreadCount > 0 ? 'block' : 'none';
+
+      // Agent Switcher & Sidebar Footer
+      const activeAg = AGENTS.find(a => a.name === appState.settings.activeAgent) || AGENTS[0];
+      document.getElementById('sidebarAgentAvatar').textContent = activeAg.initials;
+      document.getElementById('sidebarAgentName').textContent = activeAg.name;
+      document.getElementById('sidebarAgentRole').textContent = activeAg.role;
+      document.getElementById('activeAgentSelect').innerHTML = AGENTS.map(a =>
+        `<option value="${escapeHtml(a.name)}" ${a.name === activeAg.name ? 'selected' : ''}>${escapeHtml(a.name)}</option>`
+      ).join('');
+    }
+
+    function navigate(view, id = null) {
+      currentView = view;
+      if (view === 'refund-detail' && id) selectedRefundId = id;
+      if (view === 'cases' && id) selectedCaseId = id;
+      toggleMobileSidebar(false);
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openRefundDetail(id) {
+      navigate('refund-detail', id);
+    }
+
+    function toggleSidebar() {
+      sidebarCollapsed = !sidebarCollapsed;
+      document.getElementById('sidebar').classList.toggle('collapsed', sidebarCollapsed);
+    }
+
+    function toggleMobileSidebar(open) {
+      document.getElementById('sidebar').classList.toggle('mobile-open', open);
+      document.getElementById('mobileOverlay').classList.toggle('open', open);
+    }
+
+    function switchActiveAgent(name) {
+      appState.settings.activeAgent = name;
+      saveState();
+      showToast(`Active support operator switched to ${name}`, 'info');
+      renderApp();
+    }
+
+    function handleGlobalSearch(e) {
+      if (e.key === 'Enter') {
+        const val = e.target.value.trim();
+        if (!val) return;
+        const exact = appState.refunds.find(r => r.id.toLowerCase() === val.toLowerCase() || r.transactionRef.toLowerCase() === val.toLowerCase());
+        if (exact) {
+          openRefundDetail(exact.id);
+        } else {
+          refundFilters.search = val;
+          navigate('all-refunds');
+        }
+      }
+    }
+
+    // =========================================================================
+    // 6. SVG CHART BUILDERS
+    // =========================================================================
+    function buildActivityChartSVG() {
+      // Group refunds across 8 days Dec 20 - Dec 27
+      const days = ['2026-12-20', '2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25', '2026-12-26', '2026-12-27'];
+      const data = days.map(d => {
+        const dayRefunds = appState.refunds.filter(r => r.requestDate.startsWith(d));
+        return {
+          label: d.slice(8) + ' Dec',
+          completed: dayRefunds.filter(r => r.status === 'Completed').length,
+          pending: dayRefunds.filter(r => ['Requested', 'Sent to Bank', 'Bank Processing', 'Resubmitted'].includes(r.status)).length,
+          stuck: dayRefunds.filter(r => r.status === 'Stuck' || r.status === 'Additional Info Required').length
+        };
+      });
+
+      const maxVal = Math.max(3, ...data.map(d => d.completed + d.pending + d.stuck));
+      const w = 540, h = 210, padL = 28, padB = 28, padT = 14, chartH = h - padB - padT;
+      const barW = 28;
+      const stepX = (w - padL - 20) / data.length;
+
+      let gridLines = '';
+      for (let i = 0; i <= maxVal; i++) {
+        const y = padT + chartH - (i / maxVal) * chartH;
+        gridLines += `<line x1="${padL}" y1="${y}" x2="${w - 10}" y2="${y}" stroke="#E2E8F0" stroke-dasharray="3 3" />`;
+        gridLines += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="10" fill="#64748B">${i}</text>`;
+      }
+
+      const bars = data.map((d, idx) => {
+        const x = padL + idx * stepX + (stepX - barW) / 2;
+        const unit = chartH / maxVal;
+        const hComp = d.completed * unit;
+        const hPend = d.pending * unit;
+        const hStuck = d.stuck * unit;
+
+        const yComp = padT + chartH - hComp;
+        const yPend = yComp - hPend;
+        const yStuck = yPend - hStuck;
+
+        return `
+          <g>
+            <title>${d.label}: ${d.completed} Completed, ${d.pending} In Progress, ${d.stuck} Stuck/Info Req</title>
+            ${hComp > 0 ? `<rect x="${x}" y="${yComp}" width="${barW}" height="${hComp}" fill="#059669" rx="2"/>` : ''}
+            ${hPend > 0 ? `<rect x="${x}" y="${yPend}" width="${barW}" height="${hPend}" fill="#D97706" rx="2"/>` : ''}
+            ${hStuck > 0 ? `<rect x="${x}" y="${yStuck}" width="${barW}" height="${hStuck}" fill="#DC2626" rx="2"/>` : ''}
+            <text x="${x + barW / 2}" y="${h - 8}" text-anchor="middle" font-size="10.5" fill="#475569" font-weight="500">${d.label}</text>
+          </g>
+        `;
+      }).join('');
+
+      return `
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%; height:auto; display:block;">
+          ${gridLines}
+          ${bars}
+        </svg>
+        <div class="chart-legend">
+          <span class="legend-item"><span class="legend-swatch" style="background:#059669"></span>Completed</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:#D97706"></span>In Progress</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:#DC2626"></span>Stuck / Info Needed</span>
+        </div>
+      `;
+    }
+
+    function buildStatusDonutSVG() {
+      const total = appState.refunds.length || 1;
+      const completed = appState.refunds.filter(r => r.status === 'Completed').length;
+      const pending = appState.refunds.filter(r => ['Requested', 'Sent to Bank', 'Bank Processing', 'Resubmitted'].includes(r.status)).length;
+      const infoReq = appState.refunds.filter(r => r.status === 'Additional Info Required').length;
+      const stuck = appState.refunds.filter(r => r.status === 'Stuck').length;
+
+      const segments = [
+        { label: 'Completed', count: completed, color: '#059669' },
+        { label: 'In Progress', count: pending, color: '#2563EB' },
+        { label: 'Info Required', count: infoReq, color: '#D97706' },
+        { label: 'Stuck / Failed', count: stuck, color: '#DC2626' }
+      ];
+
+      const r = 56;
+      const c = 2 * Math.PI * r;
+      let offset = 0;
+
+      const arcs = segments.map(seg => {
+        const frac = seg.count / total;
+        const dash = frac * c;
+        const el = `<circle cx="80" cy="80" r="${r}" fill="transparent" stroke="${seg.color}" stroke-width="20" stroke-dasharray="${dash} ${c - dash}" stroke-dashoffset="${-offset}" transform="rotate(-90 80 80)"/>`;
+        offset += dash;
+        return el;
+      }).join('');
+
+      return `
+        <div style="display:flex; align-items:center; gap:24px; flex-wrap:wrap; justify-content:center;">
+          <svg viewBox="0 0 160 160" style="width:160px; height:160px; flex-shrink:0;">
+            <circle cx="80" cy="80" r="${r}" fill="transparent" stroke="#F1F5F9" stroke-width="20"/>
+            ${arcs}
+            <text x="80" y="76" text-anchor="middle" font-size="22" font-weight="700" fill="#0F172A">${appState.refunds.length}</text>
+            <text x="80" y="94" text-anchor="middle" font-size="11" fill="#64748B">Refunds</text>
+          </svg>
+          <div style="flex:1; min-width:160px; display:flex; flex-direction:column; gap:10px;">
+            ${segments.map(s => {
+              const pct = Math.round((s.count / total) * 100);
+              return `
+                <div style="display:flex; align-items:center; justify-content:space-between; font-size:13px;">
+                  <span style="display:flex; align-items:center; gap:8px; color:var(--text-secondary);">
+                    <span class="legend-swatch" style="background:${s.color}"></span>${s.label}
+                  </span>
+                  <span class="tabular" style="font-weight:600; color:var(--navy-900);">${s.count} <span style="color:var(--text-muted); font-weight:400;">(${pct}%)</span></span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 7. VIEW RENDERERS
+    // =========================================================================
+
+    // --- 7.1 DASHBOARD ---
+    function renderDashboard() {
+      const refunds = appState.refunds;
+      const totalCount = refunds.length;
+      const completed = refunds.filter(r => r.status === 'Completed');
+      const pending = refunds.filter(r => ['Requested', 'Sent to Bank', 'Bank Processing', 'Resubmitted'].includes(r.status));
+      const stuck = refunds.filter(r => r.status === 'Stuck' || r.status === 'Additional Info Required');
+      const totalValue = refunds.reduce((acc, r) => acc + r.amount, 0);
+
+      // Compute avg resolution time in hours from completed refunds
+      const avgHrs = completed.length
+        ? Math.round(completed.reduce((acc, r) => acc + Math.max(8, (new Date(r.updatedAt) - new Date(r.requestDate)) / 3600000), 0) / completed.length)
+        : 36;
+
+      const urgentCases = appState.cases.filter(c => c.status !== 'Resolved' && (c.priority === 'Critical' || c.priority === 'High')).slice(0, 4);
+      const latestNotifs = computeSmartNotifications().slice(0, 4);
+      const recentTxns = [...refunds].sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt)).slice(0, 6);
+
+      return `
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Refund Operations Overview</h1>
+            <p class="page-subtitle">Real-time PayBridge refund visibility, bank settlement tracking, and escalation triage.</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-secondary" onclick="navigate('store-portal')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+              Switch to Store Portal
+            </button>
+            <button class="btn btn-primary" onclick="openNewRefundModal()">+ Create Refund</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card" onclick="refundFilters.status='ALL'; navigate('all-refunds')">
+            <div class="kpi-label">Total Refunds</div>
+            <div class="kpi-value tabular">${totalCount}</div>
+            <div class="kpi-meta">Across ${STORES.length} active stores</div>
+          </div>
+          <div class="kpi-card" onclick="refundFilters.status='Completed'; navigate('all-refunds')">
+            <div class="kpi-label">Successful Refunds <span class="badge badge-green">Settled</span></div>
+            <div class="kpi-value tabular" style="color:var(--green-700);">${completed.length}</div>
+            <div class="kpi-meta">${Math.round((completed.length / (totalCount || 1)) * 100)}% completion rate</div>
+          </div>
+          <div class="kpi-card" onclick="refundFilters.status='Bank Processing'; navigate('all-refunds')">
+            <div class="kpi-label">Pending / In Transit <span class="badge badge-amber">Active</span></div>
+            <div class="kpi-value tabular" style="color:var(--amber-700);">${pending.length}</div>
+            <div class="kpi-meta">At acquiring & NPCI rails</div>
+          </div>
+          <div class="kpi-card" onclick="navigate('stuck-refunds')">
+            <div class="kpi-label">Stuck / Action Req <span class="badge badge-red">Triage</span></div>
+            <div class="kpi-value tabular" style="color:var(--red-700);">${stuck.length}</div>
+            <div class="kpi-meta">${formatINR(stuck.reduce((a, b) => a + b.amount, 0))} at risk</div>
+          </div>
+          <div class="kpi-card" onclick="navigate('analytics')">
+            <div class="kpi-label">Total Refund Value</div>
+            <div class="kpi-value tabular">${formatINR(totalValue)}</div>
+            <div class="kpi-meta">Gross INR processed</div>
+          </div>
+          <div class="kpi-card" onclick="navigate('analytics')">
+            <div class="kpi-label">Avg Resolution Time</div>
+            <div class="kpi-value tabular">${avgHrs} hrs</div>
+            <div class="kpi-meta">~${(avgHrs / 24).toFixed(1)} days end-to-end</div>
+          </div>
+        </div>
+
+        <div class="grid-3-2">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Refund Activity (Last 8 Days)</span>
+              <span style="font-size:12px; color:var(--text-muted);">Volume by daily request</span>
+            </div>
+            <div class="card-body">${buildActivityChartSVG()}</div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Status Distribution</span>
+              <button class="btn btn-sm btn-ghost" onclick="navigate('analytics')">Details →</button>
+            </div>
+            <div class="card-body">${buildStatusDonutSVG()}</div>
+          </div>
+        </div>
+
+        <div class="grid-2-1">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Recent Refund Transactions</span>
+              <button class="btn btn-sm btn-secondary" onclick="navigate('all-refunds')">View All Refunds</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Refund ID</th>
+                    <th>Store</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Agent</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${recentTxns.map(r => `
+                    <tr class="clickable" onclick="openRefundDetail('${r.id}')">
+                      <td>
+                        <div class="mono" style="font-weight:600; color:var(--blue-600);">${r.id}</div>
+                        <div style="font-size:11.5px; color:var(--text-muted);">${r.transactionRef}</div>
+                      </td>
+                      <td>${escapeHtml(r.storeName)}</td>
+                      <td class="tabular" style="font-weight:600;">${formatINR(r.amount)}</td>
+                      <td>${getStatusBadge(r.status)}</td>
+                      <td style="color:var(--text-secondary);">${escapeHtml(r.assignedAgent)}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:16px;">
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">Urgent Escalation Cases</span>
+                <button class="btn btn-sm btn-ghost" onclick="navigate('cases')">All Cases</button>
+              </div>
+              <div>
+                ${urgentCases.length ? urgentCases.map(c => `
+                  <div style="padding:12px 16px; border-bottom:1px solid var(--border); cursor:pointer;" onclick="navigate('cases', '${c.id}')">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
+                      <span class="mono" style="font-size:12px; font-weight:600; color:var(--navy-900);">${c.id} • ${c.refundId}</span>
+                      ${getPriorityBadge(c.priority)}
+                    </div>
+                    <div style="font-size:13px; font-weight:500; color:var(--text-primary);">${escapeHtml(c.title)}</div>
+                    <div style="font-size:11.5px; color:var(--text-muted); margin-top:4px;">Owner: <strong>${escapeHtml(c.assignedAgent)}</strong> • ${c.status}</div>
+                  </div>
+                `).join('') : '<div class="card-body" style="color:var(--text-muted);">No urgent open cases.</div>'}
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">Latest Smart Alerts</span>
+                <button class="btn btn-sm btn-ghost" onclick="navigate('notifications')">View All</button>
+              </div>
+              <div>
+                ${latestNotifs.map(n => `
+                  <div style="padding:11px 16px; border-bottom:1px solid var(--border); cursor:pointer;" onclick="${n.refType === 'refund' ? `openRefundDetail('${n.refId}')` : `navigate('cases', '${n.refId}')`}">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2px;">
+                      <span class="badge ${n.severity === 'Critical' ? 'badge-red' : 'badge-amber'}">${escapeHtml(n.type)}</span>
+                      <span style="font-size:11px; color:var(--text-muted);">${formatDateTime(n.time)}</span>
+                    </div>
+                    <div style="font-size:12.5px; font-weight:600; color:var(--navy-900); margin-top:4px;">${escapeHtml(n.title)}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- 7.2 ALL REFUNDS & STUCK REFUNDS ---
+    function getFilteredRefunds(stuckOnly = false) {
+      let list = [...appState.refunds];
+      if (stuckOnly) {
+        list = list.filter(r => r.status === 'Stuck' || r.status === 'Additional Info Required' || hoursSince(r.requestDate) > Number(appState.settings.pendingThresholdHours || 48) && r.status !== 'Completed');
+      }
+      const q = refundFilters.search.trim().toLowerCase();
+      if (q) {
+        list = list.filter(r =>
+          r.id.toLowerCase().includes(q) ||
+          r.transactionRef.toLowerCase().includes(q) ||
+          r.storeName.toLowerCase().includes(q) ||
+          r.bankCode.toLowerCase().includes(q) ||
+          r.reasonForDelay.toLowerCase().includes(q)
+        );
+      }
+      if (!stuckOnly && refundFilters.status !== 'ALL') {
+        list = list.filter(r => r.status === refundFilters.status);
+      }
+      if (refundFilters.storeId !== 'ALL') {
+        list = list.filter(r => r.storeId === refundFilters.storeId);
+      }
+      if (refundFilters.agent !== 'ALL') {
+        list = list.filter(r => r.assignedAgent === refundFilters.agent);
+      }
+
+      list.sort((a, b) => {
+        if (refundFilters.sortBy === 'date_desc') return new Date(b.requestDate) - new Date(a.requestDate);
+        if (refundFilters.sortBy === 'date_asc') return new Date(a.requestDate) - new Date(b.requestDate);
+        if (refundFilters.sortBy === 'amt_desc') return b.amount - a.amount;
+        if (refundFilters.sortBy === 'amt_asc') return a.amount - b.amount;
+        return a.id.localeCompare(b.id);
+      });
+      return list;
+    }
+
+    function renderRefundsTablePage(stuckOnly = false) {
+      const list = getFilteredRefunds(stuckOnly);
+      const statuses = ['Requested', 'Sent to Bank', 'Bank Processing', 'Additional Info Required', 'Resubmitted', 'Completed', 'Stuck'];
+
+      return `
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">${stuckOnly ? 'Stuck & Escalated Refunds' : 'All Refunds'}</h1>
+            <p class="page-subtitle">${stuckOnly ? 'Refunds blocked by bank rejections, missing store documents, or SLA threshold breaches.' : 'Track every PayBridge refund from store initiation to bank settlement.'}</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-secondary" onclick="exportRefundsCSV()">Export CSV</button>
+            <button class="btn btn-primary" onclick="openNewRefundModal()">+ New Refund Request</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="filter-bar">
+            <input class="input" style="min-width:230px; flex:1;" type="text" placeholder="Filter by Refund ID, TXN ref, store, or bank code..." value="${escapeHtml(refundFilters.search)}" oninput="refundFilters.search=this.value; renderCurrentViewOnly()" />
+            ${!stuckOnly ? `
+              <select class="select" onchange="refundFilters.status=this.value; renderApp()">
+                <option value="ALL">All Statuses</option>
+                ${statuses.map(s => `<option value="${s}" ${refundFilters.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+              </select>
+            ` : ''}
+            <select class="select" onchange="refundFilters.storeId=this.value; renderApp()">
+              <option value="ALL">All Stores</option>
+              ${STORES.map(st => `<option value="${st.id}" ${refundFilters.storeId === st.id ? 'selected' : ''}>${escapeHtml(st.name)}</option>`).join('')}
+            </select>
+            <select class="select" onchange="refundFilters.agent=this.value; renderApp()">
+              <option value="ALL">All Agents</option>
+              <option value="Unassigned" ${refundFilters.agent === 'Unassigned' ? 'selected' : ''}>Unassigned</option>
+              ${AGENTS.map(a => `<option value="${a.name}" ${refundFilters.agent === a.name ? 'selected' : ''}>${escapeHtml(a.name)}</option>`).join('')}
+            </select>
+            <select class="select" onchange="refundFilters.sortBy=this.value; renderApp()">
+              <option value="date_desc" ${refundFilters.sortBy === 'date_desc' ? 'selected' : ''}>Newest First</option>
+              <option value="date_asc" ${refundFilters.sortBy === 'date_asc' ? 'selected' : ''}>Oldest First</option>
+              <option value="amt_desc" ${refundFilters.sortBy === 'amt_desc' ? 'selected' : ''}>Highest Amount</option>
+              <option value="amt_asc" ${refundFilters.sortBy === 'amt_asc' ? 'selected' : ''}>Lowest Amount</option>
+            </select>
+            <button class="btn btn-sm btn-ghost" onclick="refundFilters={search:'',status:'ALL',storeId:'ALL',agent:'ALL',sortBy:'date_desc'}; renderApp()">Reset</button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Refund ID</th>
+                  <th>Store Name</th>
+                  <th>Transaction Ref</th>
+                  <th>Amount (INR)</th>
+                  <th>Request Date</th>
+                  <th>Status</th>
+                  <th>Bank Response</th>
+                  <th>Assigned Agent</th>
+                  <th>Reason for Delay</th>
+                  ${stuckOnly ? '<th>Quick Action</th>' : ''}
+                </tr>
+              </thead>
+              <tbody>
+                ${list.length ? list.map(r => `
+                  <tr class="clickable" onclick="openRefundDetail('${r.id}')">
+                    <td class="mono" style="font-weight:600; color:var(--blue-600);">${r.id}</td>
+                    <td style="font-weight:500;">${escapeHtml(r.storeName)}</td>
+                    <td class="mono" style="font-size:12px; color:var(--text-secondary);">${escapeHtml(r.transactionRef)}</td>
+                    <td class="tabular" style="font-weight:600;">${formatINR(r.amount)}</td>
+                    <td style="white-space:nowrap; color:var(--text-secondary);">${formatDate(r.requestDate)}</td>
+                    <td>${getStatusBadge(r.status)}</td>
+                    <td style="max-width:210px; font-size:12px; color:var(--text-secondary);">${escapeHtml(r.bankResponse)}</td>
+                    <td>${r.assignedAgent === 'Unassigned' ? '<span class="badge badge-red">Unassigned</span>' : escapeHtml(r.assignedAgent)}</td>
+                    <td style="max-width:220px; font-size:12.5px; color:var(--text-secondary);">${escapeHtml(r.reasonForDelay)}</td>
+                    ${stuckOnly ? `
+                      <td onclick="event.stopPropagation()">
+                        <button class="btn btn-sm btn-secondary" onclick="openRefundDetail('${r.id}')">Triage →</button>
+                      </td>
+                    ` : ''}
+                  </tr>
+                `).join('') : `
+                  <tr><td colspan="10" style="text-align:center; padding:32px; color:var(--text-muted);">No refunds match your current filters.</td></tr>
+                `}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- 7.3 REFUND DETAIL & TIMELINE ---
+    function getRelevantStages(refund) {
+      const base = ['Refund Requested', 'Sent to Bank', 'Bank Processing'];
+      if (refund.requiresAdditionalInfo || refund.status === 'Additional Info Required' || refund.status === 'Resubmitted') {
+        base.push('Additional Information Required', 'Resubmitted');
+      }
+      base.push('Refund Completed');
+      return base;
+    }
+
+    function getStageIndexForStatus(refund, stages) {
+      const map = {
+        'Requested': 'Refund Requested',
+        'Sent to Bank': 'Sent to Bank',
+        'Bank Processing': 'Bank Processing',
+        'Additional Info Required': 'Additional Information Required',
+        'Resubmitted': 'Resubmitted',
+        'Completed': 'Refund Completed',
+        'Stuck': refund.requiresAdditionalInfo ? 'Additional Information Required' : 'Bank Processing'
+      };
+      const target = map[refund.status] || 'Bank Processing';
+      const idx = stages.indexOf(target);
+      return idx >= 0 ? idx : 1;
+    }
+
+    function renderVisualTimeline(refund) {
+      const stages = getRelevantStages(refund);
+      const currentIdx = getStageIndexForStatus(refund, stages);
+
+      return `
+        <div class="timeline-track">
+          ${stages.map((st, idx) => {
+            let cls = '';
+            let symbol = idx + 1;
+            const histMatch = refund.history.find(h => h.stage === st);
+            if (refund.status === 'Completed' || idx < currentIdx) {
+              cls = 'done';
+              symbol = '✓';
+            } else if (idx === currentIdx) {
+              if (refund.status === 'Stuck') {
+                cls = 'issue';
+                symbol = '!';
+              } else if (refund.status === 'Additional Info Required') {
+                cls = 'amber';
+                symbol = '!';
+              } else {
+                cls = 'current';
+              }
+            }
+            return `
+              <div class="timeline-step ${cls}">
+                <div class="timeline-node">${symbol}</div>
+                <div class="timeline-label">${st}</div>
+                <div class="timeline-sub">${histMatch ? formatDateTime(histMatch.time) : (idx > currentIdx ? 'Pending' : 'Active')}</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderRefundDetail() {
+      const r = appState.refunds.find(item => item.id === selectedRefundId) || appState.refunds[0];
+      if (!r) return `<div class="card card-body">Refund not found.</div>`;
+      const intel = interpretBankMessage(r.bankCode || r.bankResponse);
+      const linkedCase = appState.cases.find(c => c.refundId === r.id);
+      const custMsg = generateCustomerUpdate(r);
+      const statuses = ['Requested', 'Sent to Bank', 'Bank Processing', 'Additional Info Required', 'Resubmitted', 'Completed', 'Stuck'];
+
+      return `
+        <div class="page-header">
+          <div>
+            <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
+              <button class="btn btn-sm btn-secondary" onclick="navigate('all-refunds')">← Back to Refunds</button>
+              <span style="color:var(--text-muted); font-size:13px;">/</span>
+              <span class="mono" style="font-weight:700; font-size:13px;">${r.id}</span>
+            </div>
+            <h1 class="page-title" style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <span>Refund ${r.id}</span>
+              ${getStatusBadge(r.status)}
+            </h1>
+            <p class="page-subtitle">${escapeHtml(r.storeName)} • Original Ref <span class="mono">${escapeHtml(r.transactionRef)}</span> • ${escapeHtml(r.paymentRail)}</p>
+          </div>
+          <div class="header-actions">
+            ${linkedCase
+              ? `<button class="btn btn-secondary" onclick="navigate('cases', '${linkedCase.id}')">View Linked Case (${linkedCase.id})</button>`
+              : `<button class="btn btn-secondary" onclick="openCreateCaseModal('${r.id}')">+ Escalate to Support Case</button>`
+            }
+            ${r.status !== 'Completed' ? `<button class="btn btn-primary" onclick="resubmitToBank('${r.id}')">Resubmit / Push to Bank</button>` : ''}
+          </div>
+        </div>
+
+        <!-- Visual Timeline Card -->
+        <div class="card" style="margin-bottom:18px;">
+          <div class="card-header">
+            <span class="card-title">Live Refund Progress Timeline</span>
+            <span style="font-size:12px; color:var(--text-muted);">Showing stages relevant to this refund</span>
+          </div>
+          <div class="card-body">
+            ${renderVisualTimeline(r)}
+          </div>
+        </div>
+
+        <!-- Problem Diagnosis & Next Action -->
+        ${r.status !== 'Completed' ? `
+          <div class="callout ${r.status === 'Stuck' ? 'callout-red' : r.status === 'Additional Info Required' ? 'callout-amber' : 'callout-blue'}" style="margin-bottom:18px;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0; margin-top:2px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <div style="flex:1;">
+              <div class="callout-title">${escapeHtml(intel.category)}: ${escapeHtml(r.reasonForDelay)}</div>
+              <div class="callout-desc" style="margin-top:4px;"><strong>Plain-English Explanation:</strong> ${escapeHtml(intel.explanation)}</div>
+              <div class="callout-desc" style="margin-top:4px;"><strong>Recommended Next Action:</strong> ${escapeHtml(intel.recommendedAction)}</div>
+            </div>
+          </div>
+        ` : `
+          <div class="callout callout-green" style="margin-bottom:18px;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            <div>
+              <div class="callout-title">Refund Settled Successfully</div>
+              <div class="callout-desc">Confirmed credit UTR: <span class="mono" style="font-weight:600;">${escapeHtml(r.utr || 'UTR-CONFIRMED')}</span>. Customer update is ready to copy below.</div>
+            </div>
+          </div>
+        `}
+
+        <div class="grid-2">
+          <!-- Left Column: Metadata & Controls -->
+          <div style="display:flex; flex-direction:column; gap:16px;">
+            <div class="card">
+              <div class="card-header"><span class="card-title">Refund Metadata & Controls</span></div>
+              <div class="card-body">
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:16px;">
+                  <div>
+                    <div style="font-size:11.5px; color:var(--text-muted);">Refund Amount</div>
+                    <div class="tabular" style="font-size:20px; font-weight:700; color:var(--navy-900);">${formatINR(r.amount)}</div>
+                  </div>
+                  <div>
+                    <div style="font-size:11.5px; color:var(--text-muted);">Requested Date</div>
+                    <div style="font-weight:600;">${formatDateTime(r.requestDate)}</div>
+                  </div>
+                  <div>
+                    <div style="font-size:11.5px; color:var(--text-muted);">Bank Response Code</div>
+                    <div class="mono" style="font-weight:600; font-size:13px;">${escapeHtml(r.bankCode)}</div>
+                  </div>
+                  <div>
+                    <div style="font-size:11.5px; color:var(--text-muted);">Elapsed Time</div>
+                    <div class="tabular" style="font-weight:600;">${hoursSince(r.requestDate)} hours</div>
+                  </div>
+                </div>
+
+                <div style="border-top:1px solid var(--border); padding-top:14px; display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                  <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label">Update Status</label>
+                    <select class="select" style="width:100%;" onchange="updateRefundStatus('${r.id}', this.value)">
+                      ${statuses.map(s => `<option value="${s}" ${r.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label">Assigned Support Agent</label>
+                    <select class="select" style="width:100%;" onchange="assignRefundAgent('${r.id}', this.value)">
+                      <option value="Unassigned" ${r.assignedAgent === 'Unassigned' ? 'selected' : ''}>Unassigned</option>
+                      ${AGENTS.map(a => `<option value="${a.name}" ${r.assignedAgent === a.name ? 'selected' : ''}>${escapeHtml(a.name)}</option>`).join('')}
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Documents Submitted by Store -->
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">Supporting Store Documents</span>
+                <span class="badge badge-slate">${(r.uploadedDocs || []).length} files</span>
+              </div>
+              <div class="card-body">
+                ${(r.uploadedDocs && r.uploadedDocs.length) ? r.uploadedDocs.map(d => `
+                  <div style="display:flex; align-items:center; justify-content:space-between; padding:8px 10px; border:1px solid var(--border); border-radius:6px; margin-bottom:8px;">
+                    <div>
+                      <div style="font-weight:600; font-size:13px;">${escapeHtml(d.name)}</div>
+                      <div style="font-size:11.5px; color:var(--text-muted);">Uploaded ${formatDateTime(d.uploadedAt)} by ${escapeHtml(d.by)}</div>
+                    </div>
+                    <span class="badge badge-green">Verified</span>
+                  </div>
+                `).join('') : `<div style="color:var(--text-muted); font-size:13px;">No supporting documents uploaded yet. Stores can upload documents via the Store Portal.</div>`}
+              </div>
+            </div>
+
+            <!-- Internal Support Notes (Hidden in Store Portal) -->
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">Internal PayBridge Notes</span>
+                <span class="badge badge-slate">Hidden from Store</span>
+              </div>
+              <div class="card-body">
+                <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:12px;">
+                  ${(r.internalNotes && r.internalNotes.length) ? r.internalNotes.map(n => `
+                    <div style="background:var(--bg-app); padding:10px 12px; border-radius:6px; border:1px solid var(--border);">
+                      <div style="display:flex; justify-content:space-between; font-size:11.5px; color:var(--text-muted); margin-bottom:4px;">
+                        <strong style="color:var(--navy-900);">${escapeHtml(n.author)}</strong>
+                        <span>${formatDateTime(n.time)}</span>
+                      </div>
+                      <div style="font-size:13px;">${escapeHtml(n.text)}</div>
+                    </div>
+                  `).join('') : '<div style="font-size:13px; color:var(--text-muted);">No internal notes yet.</div>'}
+                </div>
+                <div style="display:flex; gap:8px;">
+                  <input id="refundInternalNoteInput" class="input" style="flex:1;" placeholder="Add internal investigation note..." />
+                  <button class="btn btn-navy" onclick="addRefundInternalNote('${r.id}')">Add Note</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Customer Update Generator & Audit History -->
+          <div style="display:flex; flex-direction:column; gap:16px;">
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">Customer Update Generator</span>
+                <span class="badge badge-blue">Plain English</span>
+              </div>
+              <div class="card-body">
+                <p style="font-size:12.5px; color:var(--text-secondary); margin-bottom:10px;">
+                  Ready-to-send message for the merchant or end customer without exposing internal bank jargon:
+                </p>
+                <div id="custUpdatePreview" class="customer-update-box">${escapeHtml(custMsg)}</div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; gap:8px; flex-wrap:wrap;">
+                  <select class="select" onchange="document.getElementById('custUpdatePreview').textContent = generateCustomerUpdate(appState.refunds.find(x=>x.id==='${r.id}'), this.value)">
+                    <option value="standard">Standard Update Tone</option>
+                    <option value="empathetic">Empathetic Delay Tone</option>
+                  </select>
+                  <button class="btn btn-primary" onclick="copyText(document.getElementById('custUpdatePreview').textContent, 'Customer update copied!')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                    Copy Customer Update
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header"><span class="card-title">Event & Bank Audit Log</span></div>
+              <div class="card-body">
+                <div style="display:flex; flex-direction:column; gap:12px;">
+                  ${[...r.history].reverse().map(h => `
+                    <div style="display:flex; gap:12px; align-items:flex-start;">
+                      <div style="width:8px; height:8px; border-radius:99px; background:var(--blue-600); margin-top:6px; flex-shrink:0;"></div>
+                      <div>
+                        <div style="font-weight:600; font-size:13px;">${escapeHtml(h.stage)}</div>
+                        <div style="font-size:12.5px; color:var(--text-secondary);">${escapeHtml(h.note)}</div>
+                        <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">${formatDateTime(h.time)}</div>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- 7.4 CASE MANAGEMENT (WITH OWNERSHIP COLLISION LOCK) ---
+    function renderCaseManagement() {
+      let filtered = [...appState.cases];
+      if (caseFilter === 'UNASSIGNED') filtered = filtered.filter(c => c.assignedAgent === 'Unassigned');
+      if (caseFilter === 'MINE') filtered = filtered.filter(c => c.assignedAgent === appState.settings.activeAgent);
+      if (caseFilter === 'OPEN') filtered = filtered.filter(c => c.status !== 'Resolved');
+
+      const activeCase = appState.cases.find(c => c.id === selectedCaseId) || filtered[0] || appState.cases[0];
+      const currentOp = appState.settings.activeAgent;
+      const isLockedByOther = activeCase && activeCase.assignedAgent !== 'Unassigned' && activeCase.assignedAgent !== currentOp && activeCase.status !== 'Resolved';
+
+      return `
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Support Case Management</h1>
+            <p class="page-subtitle">Prevent duplicate agent effort with explicit case ownership locking and complete audit trails.</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-primary" onclick="openCreateCaseModal()">+ Create Support Case</button>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <button class="tab-btn ${caseFilter === 'ALL' ? 'active' : ''}" onclick="caseFilter='ALL'; renderApp()">All Cases (${appState.cases.length})</button>
+          <button class="tab-btn ${caseFilter === 'OPEN' ? 'active' : ''}" onclick="caseFilter='OPEN'; renderApp()">Active (${appState.cases.filter(c=>c.status!=='Resolved').length})</button>
+          <button class="tab-btn ${caseFilter === 'MINE' ? 'active' : ''}" onclick="caseFilter='MINE'; renderApp()">Assigned to Me (${appState.cases.filter(c=>c.assignedAgent===currentOp).length})</button>
+          <button class="tab-btn ${caseFilter === 'UNASSIGNED' ? 'active' : ''}" onclick="caseFilter='UNASSIGNED'; renderApp()">Unassigned (${appState.cases.filter(c=>c.assignedAgent==='Unassigned').length})</button>
+        </div>
+
+        <div class="case-split">
+          <!-- Case Queue -->
+          <div class="card">
+            <div class="card-header"><span class="card-title">Ticket Queue</span></div>
+            <div>
+              ${filtered.length ? filtered.map(c => `
+                <div class="case-list-item ${activeCase && c.id === activeCase.id ? 'active' : ''}" onclick="selectedCaseId='${c.id}'; renderApp()">
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                    <span class="mono" style="font-size:12px; font-weight:700;">${c.id}</span>
+                    ${getPriorityBadge(c.priority)}
+                  </div>
+                  <div style="font-weight:600; font-size:13px; color:var(--navy-900); margin-bottom:6px;">${escapeHtml(c.title)}</div>
+                  <div style="display:flex; justify-content:space-between; align-items:center; font-size:11.5px; color:var(--text-muted);">
+                    <span>${c.assignedAgent === 'Unassigned' ? '<strong style="color:var(--red-600);">Unassigned</strong>' : escapeHtml(c.assignedAgent)}</span>
+                    ${getCaseStatusBadge(c.status)}
+                  </div>
+                </div>
+              `).join('') : `<div class="card-body" style="color:var(--text-muted);">No cases in this filter.</div>`}
+            </div>
+          </div>
+
+          <!-- Active Case Workspace -->
+          ${activeCase ? `
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="mono" style="font-size:12px; color:var(--text-muted);">${activeCase.id} • Linked Refund:
+                    <a href="javascript:void(0)" onclick="openRefundDetail('${activeCase.refundId}')" style="color:var(--blue-600); font-weight:600; text-decoration:none;">${activeCase.refundId}</a>
+                  </div>
+                  <div style="font-size:16px; font-weight:700; color:var(--navy-900); margin-top:2px;">${escapeHtml(activeCase.title)}</div>
+                </div>
+                ${getCaseStatusBadge(activeCase.status)}
+              </div>
+
+              <div class="card-body">
+                ${isLockedByOther ? `
+                  <div class="callout callout-amber" style="margin-bottom:16px;">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    <div style="flex:1;">
+                      <div class="callout-title">Active Ownership Lock: ${escapeHtml(activeCase.assignedAgent)} is currently handling this case</div>
+                      <div class="callout-desc">To prevent two agents from contacting the bank or store simultaneously, edits are locked for <strong>${escapeHtml(currentOp)}</strong>.</div>
+                    </div>
+                    <button class="btn btn-sm btn-navy" onclick="takeCaseOwnership('${activeCase.id}')">Take Ownership</button>
+                  </div>
+                ` : activeCase.assignedAgent === 'Unassigned' ? `
+                  <div class="callout callout-red" style="margin-bottom:16px;">
+                    <div style="flex:1;">
+                      <div class="callout-title">Unassigned Case</div>
+                      <div class="callout-desc">Claim ownership before working on this ticket so teammates know it is covered.</div>
+                    </div>
+                    <button class="btn btn-sm btn-primary" onclick="takeCaseOwnership('${activeCase.id}')">Claim Case (${escapeHtml(currentOp)})</button>
+                  </div>
+                ` : `
+                  <div class="callout callout-blue" style="margin-bottom:16px;">
+                    <div style="flex:1;">
+                      <div class="callout-title">Owned by You (${escapeHtml(currentOp)})</div>
+                      <div class="callout-desc">You have exclusive edit lock on this case. Teammates see you as the active owner.</div>
+                    </div>
+                  </div>
+                `}
+
+                <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; margin-bottom:18px;">
+                  <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label">Assigned Owner</label>
+                    <select class="select" style="width:100%;" ${isLockedByOther ? 'disabled' : ''} onchange="updateCaseField('${activeCase.id}', 'assignedAgent', this.value)">
+                      <option value="Unassigned" ${activeCase.assignedAgent === 'Unassigned' ? 'selected' : ''}>Unassigned</option>
+                      ${AGENTS.map(a => `<option value="${a.name}" ${activeCase.assignedAgent === a.name ? 'selected' : ''}>${escapeHtml(a.name)}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label">Priority</label>
+                    <select class="select" style="width:100%;" ${isLockedByOther ? 'disabled' : ''} onchange="updateCaseField('${activeCase.id}', 'priority', this.value)">
+                      ${['Low', 'Medium', 'High', 'Critical'].map(p => `<option value="${p}" ${activeCase.priority === p ? 'selected' : ''}>${p}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label">Case Status</label>
+                    <select class="select" style="width:100%;" ${isLockedByOther ? 'disabled' : ''} onchange="updateCaseField('${activeCase.id}', 'status', this.value)">
+                      ${['Open', 'In Progress', 'Waiting on Store', 'Waiting on Bank', 'Resolved'].map(s => `<option value="${s}" ${activeCase.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+                    </select>
+                  </div>
+                </div>
+
+                <!-- Internal Notes -->
+                <h3 style="font-size:13.5px; font-weight:700; margin-bottom:8px;">Internal Case Notes</h3>
+                <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px;">
+                  ${activeCase.notes.length ? activeCase.notes.map(n => `
+                    <div style="background:var(--bg-app); border:1px solid var(--border); padding:10px 12px; border-radius:6px;">
+                      <div style="display:flex; justify-content:space-between; font-size:11.5px; color:var(--text-muted); margin-bottom:3px;">
+                        <strong style="color:var(--navy-900);">${escapeHtml(n.author)}</strong>
+                        <span>${formatDateTime(n.time)}</span>
+                      </div>
+                      <div style="font-size:13px;">${escapeHtml(n.text)}</div>
+                    </div>
+                  `).join('') : `<div style="color:var(--text-muted); font-size:13px;">No internal notes added yet.</div>`}
+                </div>
+
+                <div style="display:flex; gap:8px; margin-bottom:20px;">
+                  <input id="caseNoteInput" class="input" style="flex:1;" ${isLockedByOther ? 'disabled placeholder="Take ownership to add notes..."' : 'placeholder="Add internal case note..."'} />
+                  <button class="btn btn-navy" ${isLockedByOther ? 'disabled' : ''} onclick="addCaseNote('${activeCase.id}')">Post Note</button>
+                </div>
+
+                <!-- History -->
+                <h3 style="font-size:13.5px; font-weight:700; margin-bottom:8px; border-top:1px solid var(--border); padding-top:14px;">Case Audit History</h3>
+                <div style="display:flex; flex-direction:column; gap:8px;">
+                  ${[...activeCase.history].reverse().map(h => `
+                    <div style="display:flex; justify-content:space-between; gap:12px; font-size:12.5px; padding:6px 0; border-bottom:1px dashed var(--border);">
+                      <div><strong>${escapeHtml(h.actor)}:</strong> ${escapeHtml(h.event)}</div>
+                      <div style="color:var(--text-muted); white-space:nowrap;">${formatDateTime(h.time)}</div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    // --- 7.5 BANK INTELLIGENCE ---
+    function renderBankIntelligence() {
+      const result = interpretBankMessage(bankLookupInput);
+
+      return `
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Bank Message Intelligence</h1>
+            <p class="page-subtitle">Translate cryptic acquiring & NPCI bank responses into plain English and clear operational steps (Local PayBridge Knowledge Base).</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-secondary" onclick="openAddBankCodeModal()">+ Add Custom Bank Code</button>
+          </div>
+        </div>
+
+        <div class="callout callout-blue" style="margin-bottom:18px;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          <div class="callout-desc">
+            <strong>Demo Intelligence Mode:</strong> Uses PayBridge’s locally stored fictional bank error dictionary for instant triage. No live bank APIs are queried.
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Decode Bank Error / Message</span></div>
+            <div class="card-body">
+              <div class="form-group">
+                <label class="form-label">Enter Bank Code or Raw Gateway Message</label>
+                <div style="display:flex; gap:8px;">
+                  <input id="bankIntelInput" class="input" style="flex:1;" value="${escapeHtml(bankLookupInput)}" placeholder="e.g. PB-IFSC-412 or BENEFICIARY_ACCOUNT_KYC_HOLD..." onkeydown="if(event.key==='Enter'){bankLookupInput=this.value; renderApp();}" />
+                  <button class="btn btn-primary" onclick="bankLookupInput=document.getElementById('bankIntelInput').value; renderApp()">Interpret</button>
+                </div>
+              </div>
+
+              <div style="margin-bottom:16px;">
+                <div style="font-size:12px; font-weight:600; color:var(--text-muted); margin-bottom:8px;">Try Sample Bank Codes:</div>
+                <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                  ${appState.bankDictionary.map(b => `
+                    <button class="btn btn-sm ${bankLookupInput === b.code ? 'btn-navy' : 'btn-secondary'} mono" onclick="bankLookupInput='${escapeHtml(b.code)}'; renderApp()">${escapeHtml(b.code)}</button>
+                  `).join('')}
+                </div>
+              </div>
+
+              ${result ? `
+                <div style="border:1px solid var(--border-strong); border-radius:var(--radius-md); padding:16px; background:var(--bg-app);">
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                    <span class="mono" style="font-weight:700; font-size:14px; color:var(--navy-900);">${escapeHtml(result.code)}</span>
+                    ${getPriorityBadge(result.urgency)}
+                  </div>
+                  <div style="margin-bottom:10px;">
+                    <div style="font-size:11px; text-transform:uppercase; color:var(--text-muted); font-weight:600;">Original Bank Message</div>
+                    <div class="mono" style="font-size:12px; background:#FFF; padding:8px; border-radius:4px; border:1px solid var(--border); margin-top:3px;">${escapeHtml(result.rawMessage)}</div>
+                  </div>
+                  <div style="margin-bottom:10px;">
+                    <div style="font-size:11px; text-transform:uppercase; color:var(--text-muted); font-weight:600;">Simple English Explanation</div>
+                    <div style="font-size:13.5px; color:var(--navy-900); margin-top:2px;">${escapeHtml(result.explanation)}</div>
+                  </div>
+                  <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
+                    <div>
+                      <div style="font-size:11px; text-transform:uppercase; color:var(--text-muted); font-weight:600;">Problem Category</div>
+                      <div style="font-weight:600; font-size:13px;">${escapeHtml(result.category)}</div>
+                    </div>
+                    <div>
+                      <div style="font-size:11px; text-transform:uppercase; color:var(--text-muted); font-weight:600;">Urgency Level</div>
+                      <div style="font-weight:600; font-size:13px;">${escapeHtml(result.urgency)}</div>
+                    </div>
+                  </div>
+                  <div style="background:var(--blue-50); border:1px solid var(--blue-100); padding:10px; border-radius:6px;">
+                    <div style="font-size:11px; text-transform:uppercase; color:var(--blue-700); font-weight:700;">Recommended Next Action</div>
+                    <div style="font-size:13px; color:var(--navy-900); margin-top:2px;">${escapeHtml(result.recommendedAction)}</div>
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">PayBridge Bank Code Dictionary (${appState.bankDictionary.length})</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Code</th>
+                    <th>Category</th>
+                    <th>Urgency</th>
+                    <th>Summary</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${appState.bankDictionary.map(b => `
+                    <tr class="clickable" onclick="bankLookupInput='${escapeHtml(b.code)}'; renderApp()">
+                      <td class="mono" style="font-weight:600; color:var(--blue-600);">${escapeHtml(b.code)}</td>
+                      <td>${escapeHtml(b.category)}</td>
+                      <td>${getPriorityBadge(b.urgency)}</td>
+                      <td style="font-size:12.5px; color:var(--text-secondary);">${escapeHtml(b.explanation)}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- 7.6 SMART NOTIFICATIONS ---
+    function renderNotifications() {
+      const all = computeSmartNotifications();
+      const filtered = all.filter(n => {
+        if (notifFilter === 'UNREAD') return !n.read;
+        if (notifFilter === 'ALL') return true;
+        return n.type === notifFilter;
+      });
+      const unreadCount = all.filter(n => !n.read).length;
+
+      const tabs = [
+        { key: 'ALL', label: `All (${all.length})` },
+        { key: 'UNREAD', label: `Unread (${unreadCount})` },
+        { key: 'Threshold Exceeded', label: 'Threshold Exceeded' },
+        { key: 'Missing Documents', label: 'Missing Docs' },
+        { key: 'Bank Rejection', label: 'Bank Rejection' },
+        { key: 'Unassigned Case', label: 'Unassigned Cases' },
+        { key: 'Duplicate Attempt', label: 'Duplicate Attempts' }
+      ];
+
+      return `
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Smart Notifications</h1>
+            <p class="page-subtitle">Automated alerts for SLA breaches (&gt;${appState.settings.pendingThresholdHours}h), missing store docs, bank rejections, unassigned tickets, and duplicate attempts.</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-secondary" onclick="showToast('Audit scan complete: ${all.length} active signals checked', 'info'); renderApp()">Run Smart Audit</button>
+            <button class="btn btn-navy" onclick="markAllNotificationsRead()">Mark All Read</button>
+          </div>
+        </div>
+
+        <div class="tabs">
+          ${tabs.map(t => `<button class="tab-btn ${notifFilter === t.key ? 'active' : ''}" onclick="notifFilter='${t.key}'; renderApp()">${t.label}</button>`).join('')}
+        </div>
+
+        <div class="card">
+          <div>
+            ${filtered.length ? filtered.map(n => `
+              <div style="padding:15px 18px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; gap:16px; background:${n.read ? '#FFF' : '#F8FAFF'}; flex-wrap:wrap;">
+                <div style="flex:1; min-width:260px;">
+                  <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
+                    ${!n.read ? '<span style="width:8px; height:8px; border-radius:99px; background:var(--blue-600);"></span>' : ''}
+                    <span class="badge ${n.severity === 'Critical' ? 'badge-red' : 'badge-amber'}">${escapeHtml(n.type)}</span>
+                    <span style="font-size:12px; color:var(--text-muted);">${formatDateTime(n.time)}</span>
+                  </div>
+                  <div style="font-weight:600; font-size:14px; color:var(--navy-900);">${escapeHtml(n.title)}</div>
+                  <div style="font-size:13px; color:var(--text-secondary); margin-top:2px;">${escapeHtml(n.message)}</div>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <button class="btn btn-sm btn-primary" onclick="markNotifRead('${n.id}'); ${n.refType === 'refund' ? `openRefundDetail('${n.refId}')` : `navigate('cases', '${n.refId}')`}">Inspect →</button>
+                  ${!n.read ? `<button class="btn btn-sm btn-secondary" onclick="markNotifRead('${n.id}')">Mark Read</button>` : ''}
+                </div>
+              </div>
+            `).join('') : `<div class="card-body" style="text-align:center; color:var(--text-muted); padding:32px;">All clear in this notification category.</div>`}
+          </div>
+        </div>
+      `;
+    }
+
+    // --- 7.7 STORE PORTAL (SEPARATE STORE EMPLOYEE INTERFACE) ---
+    function renderStorePortal() {
+      const storeId = appState.settings.portalStoreId || STORES[0].id;
+      const store = STORES.find(s => s.id === storeId) || STORES[0];
+      let storeRefunds = appState.refunds.filter(r => r.storeId === store.id);
+      if (storePortalSearch.trim()) {
+        const q = storePortalSearch.toLowerCase();
+        storeRefunds = storeRefunds.filter(r => r.id.toLowerCase().includes(q) || r.transactionRef.toLowerCase().includes(q));
+      }
+
+      const actionNeeded = storeRefunds.filter(r => r.status === 'Additional Info Required' || r.status === 'Stuck');
+      const activeRefund = storeDrawerRefundId ? storeRefunds.find(r => r.id === storeDrawerRefundId) : (actionNeeded[0] || storeRefunds[0]);
+
+      return `
+        <div class="portal-banner">
+          <div>
+            <div style="font-size:11px; text-transform:uppercase; letter-spacing:0.08em; color:#93C5FD; font-weight:700;">Store Partner Portal • Restricted Merchant View</div>
+            <div style="font-size:17px; font-weight:700; margin-top:2px;">Logged in as Store Staff: ${escapeHtml(store.name)} (${escapeHtml(store.city)})</div>
+            <div style="font-size:12px; color:#CBD5E1; margin-top:2px;">Internal PayBridge support notes & case locks are hidden in this portal.</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <label style="font-size:12px; color:#CBD5E1;">Switch Store:</label>
+            <select class="select" onchange="appState.settings.portalStoreId=this.value; storeDrawerRefundId=null; saveState(); renderApp()">
+              ${STORES.map(s => `<option value="${s.id}" ${s.id === store.id ? 'selected' : ''}>${escapeHtml(s.name)}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+
+        <div class="kpi-grid" style="grid-template-columns:repeat(4, minmax(0, 1fr));">
+          <div class="kpi-card">
+            <div class="kpi-label">Store Refunds</div>
+            <div class="kpi-value tabular">${storeRefunds.length}</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Completed</div>
+            <div class="kpi-value tabular" style="color:var(--green-700);">${storeRefunds.filter(r => r.status === 'Completed').length}</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Action Required from Store</div>
+            <div class="kpi-value tabular" style="color:var(--red-700);">${actionNeeded.length}</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Store Refund Volume</div>
+            <div class="kpi-value tabular">${formatINR(storeRefunds.reduce((a, b) => a + b.amount, 0))}</div>
+          </div>
+        </div>
+
+        <div class="grid-2-1">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">${escapeHtml(store.name)} Refunds</span>
+              <input class="input" style="width:220px;" placeholder="Search Refund or TXN..." value="${escapeHtml(storePortalSearch)}" oninput="storePortalSearch=this.value; renderCurrentViewOnly()" />
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Refund ID</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Store Action / Delay Reason</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${storeRefunds.map(r => `
+                    <tr class="clickable" style="${activeRefund && activeRefund.id === r.id ? 'background:var(--blue-50);' : ''}" onclick="storeDrawerRefundId='${r.id}'; renderApp()">
+                      <td>
+                        <div class="mono" style="font-weight:600; color:var(--blue-600);">${r.id}</div>
+                        <div style="font-size:11.5px; color:var(--text-muted);">${r.transactionRef}</div>
+                      </td>
+                      <td class="tabular" style="font-weight:600;">${formatINR(r.amount)}</td>
+                      <td>${getStatusBadge(r.status)}</td>
+                      <td style="font-size:12.5px; color:var(--text-secondary);">${escapeHtml(r.reasonForDelay)}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          ${activeRefund ? (() => {
+            const intel = interpretBankMessage(activeRefund.bankCode || activeRefund.bankResponse);
+            const custUpdate = generateCustomerUpdate(activeRefund);
+            const needsDoc = activeRefund.status === 'Additional Info Required' || activeRefund.status === 'Stuck';
+            return `
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <div class="mono" style="font-size:12px; color:var(--text-muted);">${activeRefund.id} • ${activeRefund.transactionRef}</div>
+                    <div class="card-title">${formatINR(activeRefund.amount)} Refund Status</div>
+                  </div>
+                  ${getStatusBadge(activeRefund.status)}
+                </div>
+                <div class="card-body">
+                  <div style="margin-bottom:16px;">
+                    ${renderVisualTimeline(activeRefund)}
+                  </div>
+
+                  <div class="callout ${needsDoc ? 'callout-amber' : 'callout-blue'}" style="margin-bottom:16px;">
+                    <div>
+                      <div class="callout-title">${needsDoc ? 'Action Required from Store' : 'Status Explanation'}</div>
+                      <div class="callout-desc" style="margin-top:3px;">${escapeHtml(intel.explanation)}</div>
+                      <div class="callout-desc" style="margin-top:4px;"><strong>What to do:</strong> ${escapeHtml(intel.recommendedAction)}</div>
+                    </div>
+                  </div>
+
+                  <!-- Simulated Document Upload -->
+                  <div style="border:1px dashed var(--border-strong); border-radius:var(--radius-md); padding:14px; background:var(--bg-app); margin-bottom:16px;">
+                    <div style="font-weight:600; font-size:13px; margin-bottom:6px;">Upload Supporting Document (Simulated)</div>
+                    <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">Upload GST invoice, credit note, or customer bank confirmation to unblock bank verification.</p>
+                    <div style="display:flex; flex-direction:column; gap:8px;">
+                      <input type="file" id="storeDocFileInput" style="font-size:12px;" onchange="handleStoreDocUpload('${activeRefund.id}', this.files[0]?.name)" />
+                      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                        <button class="btn btn-sm btn-primary" onclick="handleStoreDocUpload('${activeRefund.id}', 'Signed_GST_Invoice_${activeRefund.id}.pdf')">Upload Demo Invoice PDF</button>
+                        <button class="btn btn-sm btn-secondary" onclick="handleStoreDocUpload('${activeRefund.id}', 'Customer_IFSC_Proof_${activeRefund.id}.png')">Upload Demo Bank Proof</button>
+                      </div>
+                    </div>
+                    ${(activeRefund.uploadedDocs && activeRefund.uploadedDocs.length) ? `
+                      <div style="margin-top:10px; font-size:12px;">
+                        <strong>Uploaded files:</strong>
+                        ${activeRefund.uploadedDocs.map(d => `<div style="color:var(--green-700); margin-top:2px;">✓ ${escapeHtml(d.name)} (${formatDateTime(d.uploadedAt)})</div>`).join('')}
+                      </div>
+                    ` : ''}
+                  </div>
+
+                  <!-- Customer Update Copy -->
+                  <div>
+                    <div style="font-weight:600; font-size:13px; margin-bottom:6px;">Customer-Friendly Update</div>
+                    <div class="customer-update-box" style="font-size:12.5px;">${escapeHtml(custUpdate)}</div>
+                    <button class="btn btn-sm btn-navy" style="margin-top:8px; width:100%;" onclick="copyText(${JSON.stringify(custUpdate)}, 'Customer message copied for store staff!')">Copy Customer Update</button>
+                  </div>
+                </div>
+              </div>
+            `;
+          })() : ''}
+        </div>
+      `;
+    }
+
+    // --- 7.8 ANALYTICS ---
+    function renderAnalytics() {
+      const storeStats = STORES.map(s => {
+        const list = appState.refunds.filter(r => r.storeId === s.id);
+        const stuck = list.filter(r => r.status === 'Stuck' || r.status === 'Additional Info Required').length;
+        const vol = list.reduce((a, b) => a + b.amount, 0);
+        return { ...s, count: list.length, stuck, vol, completed: list.filter(r => r.status === 'Completed').length };
+      });
+
+      const categories = {};
+      appState.refunds.filter(r => r.status !== 'Completed').forEach(r => {
+        const intel = interpretBankMessage(r.bankCode || r.bankResponse);
+        const cat = intel ? intel.category : 'In Transit';
+        categories[cat] = (categories[cat] || 0) + 1;
+      });
+
+      return `
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Refund Analytics & SLA Performance</h1>
+            <p class="page-subtitle">Identify store bottlenecks, recurring bank failure categories, and agent resolution load.</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-primary" onclick="exportRefundsCSV()">Download CSV Report</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Store-wise Refund Volume & Health</span></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Store</th>
+                    <th>Total</th>
+                    <th>Settled</th>
+                    <th>Stuck / Action Req</th>
+                    <th>Total Value</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${storeStats.map(s => `
+                    <tr>
+                      <td>
+                        <div style="font-weight:600;">${escapeHtml(s.name)}</div>
+                        <div style="font-size:11.5px; color:var(--text-muted);">${escapeHtml(s.category)}</div>
+                      </td>
+                      <td class="tabular">${s.count}</td>
+                      <td class="tabular" style="color:var(--green-700); font-weight:600;">${s.completed}</td>
+                      <td class="tabular">${s.stuck > 0 ? `<span class="badge badge-red">${s.stuck}</span>` : '<span class="badge badge-green">0</span>'}</td>
+                      <td class="tabular" style="font-weight:600;">${formatINR(s.vol)}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><span class="card-title">Active Delay & Failure Breakdown</span></div>
+            <div class="card-body">
+              ${Object.keys(categories).length ? Object.entries(categories).map(([cat, count]) => {
+                const max = Math.max(...Object.values(categories));
+                const pct = Math.round((count / max) * 100);
+                return `
+                  <div style="margin-bottom:14px;">
+                    <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:4px;">
+                      <span style="font-weight:600;">${escapeHtml(cat)}</span>
+                      <span class="tabular">${count} refund(s)</span>
+                    </div>
+                    <div style="height:8px; background:var(--bg-subtle); border-radius:99px; overflow:hidden;">
+                      <div style="width:${pct}%; height:100%; background:var(--blue-600); border-radius:99px;"></div>
+                    </div>
+                  </div>
+                `;
+              }).join('') : '<div style="color:var(--text-muted);">No delayed refunds right now.</div>'}
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><span class="card-title">Support Agent Workload</span></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Agent</th>
+                  <th>Role</th>
+                  <th>Assigned Refunds</th>
+                  <th>Open Support Cases</th>
+                  <th>Resolved Cases</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${AGENTS.map(a => {
+                  const refCount = appState.refunds.filter(r => r.assignedAgent === a.name).length;
+                  const openC = appState.cases.filter(c => c.assignedAgent === a.name && c.status !== 'Resolved').length;
+                  const resC = appState.cases.filter(c => c.assignedAgent === a.name && c.status === 'Resolved').length;
+                  return `
+                    <tr>
+                      <td style="font-weight:600;">${escapeHtml(a.name)}</td>
+                      <td style="color:var(--text-secondary);">${escapeHtml(a.role)}</td>
+                      <td class="tabular">${refCount}</td>
+                      <td class="tabular">${openC}</td>
+                      <td class="tabular" style="color:var(--green-700); font-weight:600;">${resC}</td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- 7.9 SETTINGS ---
+    function renderSettings() {
+      return `
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">System Settings & Demo Controls</h1>
+            <p class="page-subtitle">Configure SLA alert thresholds, duplicate protection rules, and browser demo storage.</p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><span class="card-title">SLA & Smart Alert Configuration</span></div>
+            <div class="card-body">
+              <div class="form-group">
+                <label class="form-label">Pending Refund Alert Threshold (Hours)</label>
+                <input type="number" min="1" max="720" class="input" style="width:160px;" value="${appState.settings.pendingThresholdHours}" onchange="appState.settings.pendingThresholdHours = Number(this.value) || 48; saveState(); renderApp(); showToast('Threshold updated to ' + appState.settings.pendingThresholdHours + 'h — Smart Notifications refreshed')" />
+                <div class="form-hint">Any non-completed refund older than this triggers a Smart Notification.</div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Active PayBridge Support Operator</label>
+                <select class="select" style="width:260px;" onchange="switchActiveAgent(this.value)">
+                  ${AGENTS.map(a => `<option value="${a.name}" ${appState.settings.activeAgent === a.name ? 'selected' : ''}>${escapeHtml(a.name)} (${escapeHtml(a.role)})</option>`).join('')}
+                </select>
+                <div class="form-hint">Switch operators to test Case Ownership Collision Locking in Case Management.</div>
+              </div>
+
+              <div class="form-group">
+                <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+                  <input type="checkbox" ${appState.settings.strictDuplicateLock ? 'checked' : ''} onchange="appState.settings.strictDuplicateLock = this.checked; saveState(); showToast('Duplicate prevention rule updated')" />
+                  <span class="form-label" style="margin:0;">Enforce Strict Duplicate Transaction Reference Lock</span>
+                </label>
+                <div class="form-hint">Blocks second refund requests for any active transaction reference and logs an alert.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><span class="card-title">Demo Persistence & Security</span></div>
+            <div class="card-body">
+              <p style="font-size:13px; color:var(--text-secondary); margin-bottom:14px;">
+                All PayBridge hackathon demo data is persisted locally in your browser’s <span class="mono">localStorage</span>.
+                No real card numbers, CVVs, or customer PII are stored.
+              </p>
+              <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <button class="btn btn-danger" onclick="resetDemoData()">Reset Demo Data to Default</button>
+                <button class="btn btn-secondary" onclick="exportRefundsCSV()">Export Backup CSV</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 8. INTERACTIVE ACTIONS & MUTATIONS
+    // =========================================================================
+    function updateRefundStatus(id, newStatus) {
+      const r = appState.refunds.find(x => x.id === id);
+      if (!r) return;
+      r.status = newStatus;
+      r.updatedAt = NOW_REF.toISOString();
+      if (newStatus === 'Additional Info Required' || newStatus === 'Resubmitted') {
+        r.requiresAdditionalInfo = true;
+      }
+      if (newStatus === 'Completed') {
+        r.bankCode = 'PB-SETTLE-000';
+        r.bankResponse = 'PB-SETTLE-000: Refund settled to beneficiary account';
+        r.reasonForDelay = 'None — completed';
+        r.utr = r.utr || 'UTR' + Math.floor(636191000000 + Math.random() * 900000);
+      }
+      const stageMap = {
+        'Requested': 'Refund Requested',
+        'Sent to Bank': 'Sent to Bank',
+        'Bank Processing': 'Bank Processing',
+        'Additional Info Required': 'Additional Information Required',
+        'Resubmitted': 'Resubmitted',
+        'Completed': 'Refund Completed',
+        'Stuck': 'Bank Processing'
+      };
+      r.history.push({
+        stage: stageMap[newStatus] || newStatus,
+        time: NOW_REF.toISOString(),
+        note: `Status updated to "${newStatus}" by ${appState.settings.activeAgent}`
+      });
+      saveState();
+      showToast(`${id} updated to ${newStatus}`);
+      renderApp();
+    }
+
+    function assignRefundAgent(id, agent) {
+      const r = appState.refunds.find(x => x.id === id);
+      if (!r) return;
+      r.assignedAgent = agent;
+      r.updatedAt = NOW_REF.toISOString();
+      saveState();
+      showToast(`${id} assigned to ${agent}`);
+      renderApp();
+    }
+
+    function resubmitToBank(id) {
+      const r = appState.refunds.find(x => x.id === id);
+      if (!r) return;
+      r.requiresAdditionalInfo = true;
+      r.status = 'Resubmitted';
+      r.reasonForDelay = 'Resubmitted to acquiring bank; awaiting credit confirmation';
+      r.updatedAt = NOW_REF.toISOString();
+      r.history.push({
+        stage: 'Resubmitted',
+        time: NOW_REF.toISOString(),
+        note: `Resubmitted to acquiring switch by ${appState.settings.activeAgent}`
+      });
+      saveState();
+      showToast(`${id} resubmitted to bank`);
+      renderApp();
+    }
+
+    function addRefundInternalNote(id) {
+      const inp = document.getElementById('refundInternalNoteInput');
+      const text = (inp.value || '').trim();
+      if (!text) return;
+      const r = appState.refunds.find(x => x.id === id);
+      if (!r) return;
+      r.internalNotes = r.internalNotes || [];
+      r.internalNotes.push({ author: appState.settings.activeAgent, time: NOW_REF.toISOString(), text });
+      saveState();
+      showToast('Internal note saved');
+      renderApp();
+    }
+
+    function handleStoreDocUpload(refundId, filename) {
+      if (!filename) return;
+      const r = appState.refunds.find(x => x.id === refundId);
+      if (!r) return;
+      r.uploadedDocs = r.uploadedDocs || [];
+      r.uploadedDocs.push({
+        name: filename,
+        uploadedAt: NOW_REF.toISOString(),
+        by: `${r.storeName} Staff`
+      });
+      r.updatedAt = NOW_REF.toISOString();
+      if (r.status === 'Additional Info Required' || r.status === 'Stuck') {
+        r.requiresAdditionalInfo = true;
+        r.status = 'Resubmitted';
+        r.reasonForDelay = 'Store uploaded requested proof; queued for PayBridge bank resubmission';
+        r.history.push({
+          stage: 'Resubmitted',
+          time: NOW_REF.toISOString(),
+          note: `Store uploaded ${filename} via Store Portal`
+        });
+      }
+      appState.manualNotifications.unshift({
+        id: 'NTF-' + Date.now(),
+        type: 'Missing Documents',
+        severity: 'Medium',
+        title: `Store uploaded document for ${r.id}`,
+        message: `${r.storeName} uploaded "${filename}". Ready for PayBridge verification.`,
+        refType: 'refund',
+        refId: r.id,
+        time: NOW_REF.toISOString(),
+        read: false
+      });
+      saveState();
+      showToast(`Uploaded "${filename}" & updated refund status`);
+      renderApp();
+    }
+
+    // --- Case Actions ---
+    function takeCaseOwnership(caseId) {
+      const c = appState.cases.find(x => x.id === caseId);
+      if (!c) return;
+      const prev = c.assignedAgent;
+      const next = appState.settings.activeAgent;
+      c.assignedAgent = next;
+      if (c.status === 'Open') c.status = 'In Progress';
+      c.history.push({
+        time: NOW_REF.toISOString(),
+        actor: next,
+        event: prev === 'Unassigned' ? `Claimed ownership of unassigned case` : `Took over active ownership from ${prev}`
+      });
+      saveState();
+      showToast(`Ownership of ${caseId} transferred to ${next}`);
+      renderApp();
+    }
+
+    function updateCaseField(caseId, field, value) {
+      const c = appState.cases.find(x => x.id === caseId);
+      if (!c) return;
+      const oldVal = c[field];
+      c[field] = value;
+      c.history.push({
+        time: NOW_REF.toISOString(),
+        actor: appState.settings.activeAgent,
+        event: `Changed ${field} from "${oldVal}" to "${value}"`
+      });
+      saveState();
+      showToast(`${caseId} updated`);
+      renderApp();
+    }
+
+    function addCaseNote(caseId) {
+      const inp = document.getElementById('caseNoteInput');
+      const text = (inp.value || '').trim();
+      if (!text) return;
+      const c = appState.cases.find(x => x.id === caseId);
+      if (!c) return;
+      c.notes.push({ author: appState.settings.activeAgent, time: NOW_REF.toISOString(), text });
+      c.history.push({ time: NOW_REF.toISOString(), actor: appState.settings.activeAgent, event: 'Added internal case note' });
+      saveState();
+      showToast('Case note added');
+      renderApp();
+    }
+
+    // --- Notifications Actions ---
+    function markNotifRead(id) {
+      const m = appState.manualNotifications.find(x => x.id === id);
+      if (m) m.read = true;
+      else if (!appState.dismissedNotifIds.includes(id)) appState.dismissedNotifIds.push(id);
+      saveState();
+      renderApp();
+    }
+
+    function markAllNotificationsRead() {
+      computeSmartNotifications().forEach(n => {
+        const m = appState.manualNotifications.find(x => x.id === n.id);
+        if (m) m.read = true;
+        else if (!appState.dismissedNotifIds.includes(n.id)) appState.dismissedNotifIds.push(n.id);
+      });
+      saveState();
+      showToast('All notifications marked as read');
+      renderApp();
+    }
+
+    // --- CSV Export ---
+    function exportRefundsCSV() {
+      const headers = ['Refund ID', 'Store', 'Transaction Ref', 'Amount INR', 'Request Date', 'Status', 'Bank Code', 'Assigned Agent', 'Reason'];
+      const rows = appState.refunds.map(r => [
+        r.id, r.storeName, r.transactionRef, r.amount, r.requestDate, r.status, r.bankCode, r.assignedAgent, `"${(r.reasonForDelay || '').replace(/"/g, '""')}"`
+      ]);
+      const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'paybridge_refundflow_report.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('CSV report downloaded');
+    }
+
+    function resetDemoData() {
+      appState = createInitialData();
+      saveState();
+      showToast('Demo data restored to original PayBridge state', 'info');
+      renderApp();
+    }
+
+    // =========================================================================
+    // 9. MODALS (NEW REFUND WITH DUPLICATE DETECTION, CREATE CASE, BANK CODE)
+    // =========================================================================
+    function openModal(html, large = false) {
+      const box = document.getElementById('modalBox');
+      box.className = large ? 'modal modal-lg' : 'modal';
+      box.innerHTML = html;
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.remove('open');
+    }
+
+    function openNewRefundModal() {
+      openModal(`
+        <div class="modal-header">
+          <span class="modal-title">Create New Refund Request</span>
+          <button class="btn btn-sm btn-ghost" onclick="closeModal()">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label">Store</label>
+            <select id="nrStore" class="select" style="width:100%;">
+              ${STORES.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Original Transaction Reference</label>
+            <input id="nrTxnRef" class="input mono" style="width:100%;" placeholder="e.g. TXN-PB-884120 or TXN-PB-990101" oninput="checkDuplicateTxnLive()" />
+            <div class="form-hint">Try entering <span class="mono" style="cursor:pointer; color:var(--blue-600); text-decoration:underline;" onclick="document.getElementById('nrTxnRef').value='TXN-PB-884120'; checkDuplicateTxnLive()">TXN-PB-884120</span> to test live Duplicate Refund Detection.</div>
+          </div>
+
+          <div id="dupAlertSlot" style="margin-bottom:14px;"></div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+            <div class="form-group">
+              <label class="form-label">Refund Amount (INR ₹)</label>
+              <input id="nrAmount" type="number" min="1" class="input" style="width:100%;" value="2490" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Payment Method (Masked)</label>
+              <input id="nrRail" class="input" style="width:100%;" value="UPI / HDFC **** 2190" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Refund Reason</label>
+            <input id="nrReason" class="input" style="width:100%;" value="Customer cancelled order before shipment" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+          <button id="nrSubmitBtn" class="btn btn-primary" onclick="submitNewRefund()">Submit Refund Request</button>
+        </div>
+      `);
+    }
+
+    function checkDuplicateTxnLive() {
+      const ref = (document.getElementById('nrTxnRef').value || '').trim().toLowerCase();
+      const slot = document.getElementById('dupAlertSlot');
+      const btn = document.getElementById('nrSubmitBtn');
+      if (!ref) {
+        slot.innerHTML = '';
+        btn.disabled = false;
+        return null;
+      }
+      const existing = appState.refunds.find(r => r.transactionRef.toLowerCase() === ref);
+      if (existing) {
+        slot.innerHTML = `
+          <div class="callout callout-red">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <div style="flex:1;">
+              <div class="callout-title">Duplicate Refund Blocked!</div>
+              <div class="callout-desc">
+                An active refund (<strong class="mono">${existing.id}</strong> — ${formatINR(existing.amount)}, status: <strong>${existing.status}</strong>) already exists for <span class="mono">${escapeHtml(existing.transactionRef)}</span>.
+              </div>
+              <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+                <button class="btn btn-sm btn-navy" onclick="closeModal(); openRefundDetail('${existing.id}')">Review Existing Refund</button>
+                <button class="btn btn-sm btn-secondary" onclick="logDuplicateAndCreateCase('${existing.id}', '${escapeHtml(existing.transactionRef)}')">Authorized Staff: Escalate Discrepancy Case</button>
+              </div>
+            </div>
+          </div>
+        `;
+        if (appState.settings.strictDuplicateLock) btn.disabled = true;
+        return existing;
+      } else {
+        slot.innerHTML = '';
+        btn.disabled = false;
+        return null;
+      }
+    }
+
+    function logDuplicateAndCreateCase(existingRefundId, txnRef) {
+      appState.manualNotifications.unshift({
+        id: 'NTF-DUP-' + Date.now(),
+        type: 'Duplicate Attempt',
+        severity: 'Critical',
+        title: `Blocked duplicate refund attempt on ${txnRef}`,
+        message: `Staff (${appState.settings.activeAgent}) logged a discrepancy review instead of creating a duplicate for ${existingRefundId}.`,
+        refType: 'refund',
+        refId: existingRefundId,
+        time: NOW_REF.toISOString(),
+        read: false
+      });
+      const newCaseId = 'CASE-' + (400 + appState.cases.length + 1);
+      appState.cases.unshift({
+        id: newCaseId,
+        refundId: existingRefundId,
+        title: `Duplicate request review for ${txnRef} (${existingRefundId})`,
+        priority: 'High',
+        status: 'Open',
+        assignedAgent: appState.settings.activeAgent,
+        createdAt: NOW_REF.toISOString(),
+        notes: [{ author: appState.settings.activeAgent, time: NOW_REF.toISOString(), text: 'Second refund submission prevented by PayBridge duplicate lock; reviewing customer inquiry.' }],
+        history: [{ time: NOW_REF.toISOString(), actor: appState.settings.activeAgent, event: 'Created discrepancy review case after duplicate detection' }]
+      });
+      saveState();
+      closeModal();
+      showToast(`Duplicate blocked; escalation case ${newCaseId} opened`, 'info');
+      navigate('cases', newCaseId);
+    }
+
+    function submitNewRefund() {
+      const storeId = document.getElementById('nrStore').value;
+      const txnRef = (document.getElementById('nrTxnRef').value || '').trim();
+      const amount = Number(document.getElementById('nrAmount').value);
+      const rail = (document.getElementById('nrRail').value || '').trim() || 'UPI / Bank Masked';
+      const reason = (document.getElementById('nrReason').value || '').trim() || 'Merchant refund request';
+
+      if (!txnRef || !amount || amount <= 0) {
+        showToast('Please enter a valid transaction reference and INR amount', 'error');
+        return;
+      }
+
+      const dup = appState.refunds.find(r => r.transactionRef.toLowerCase() === txnRef.toLowerCase());
+      if (dup) {
+        appState.manualNotifications.unshift({
+          id: 'NTF-DUP-' + Date.now(),
+          type: 'Duplicate Attempt',
+          severity: 'Critical',
+          title: `Blocked duplicate refund on ${dup.transactionRef}`,
+          message: `Submission prevented because ${dup.id} is already active.`,
+          refType: 'refund',
+          refId: dup.id,
+          time: NOW_REF.toISOString(),
+          read: false
+        });
+        saveState();
+        checkDuplicateTxnLive();
+        showToast('Duplicate refund prevented!', 'error');
+        return;
+      }
+
+      const store = STORES.find(s => s.id === storeId) || STORES[0];
+      const newId = 'RF-2026-' + (1041 + appState.refunds.length);
+      appState.refunds.unshift({
+        id: newId,
+        storeId: store.id,
+        storeName: store.name,
+        transactionRef: txnRef.toUpperCase(),
+        paymentRail: rail,
+        amount,
+        requestDate: NOW_REF.toISOString(),
+        updatedAt: NOW_REF.toISOString(),
+        status: 'Requested',
+        requiresAdditionalInfo: false,
+        bankCode: 'PB-QUEUED',
+        bankResponse: 'Queued for PayBridge acquiring bank dispatch',
+        assignedAgent: appState.settings.activeAgent,
+        reasonForDelay: reason,
+        utr: null,
+        uploadedDocs: [],
+        internalNotes: [],
+        history: [
+          { stage: 'Refund Requested', time: NOW_REF.toISOString(), note: `${reason} (Logged by ${appState.settings.activeAgent})` }
+        ]
+      });
+      saveState();
+      closeModal();
+      showToast(`Created refund ${newId}`);
+      openRefundDetail(newId);
+    }
+
+    function openCreateCaseModal(prefillRefundId = '') {
+      openModal(`
+        <div class="modal-header">
+          <span class="modal-title">Create Support Case</span>
+          <button class="btn btn-sm btn-ghost" onclick="closeModal()">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label">Linked Refund ID</label>
+            <select id="ccRefundId" class="select" style="width:100%;">
+              ${appState.refunds.map(r => `<option value="${r.id}" ${r.id === prefillRefundId ? 'selected' : ''}>${r.id} — ${escapeHtml(r.storeName)} (${formatINR(r.amount)})</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Case Title</label>
+            <input id="ccTitle" class="input" style="width:100%;" placeholder="e.g. Bank nodal follow-up for delayed NEFT credit" />
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+            <div class="form-group">
+              <label class="form-label">Priority</label>
+              <select id="ccPriority" class="select" style="width:100%;">
+                <option value="Medium">Medium</option>
+                <option value="High">High</option>
+                <option value="Critical">Critical</option>
+                <option value="Low">Low</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Assign Agent</label>
+              <select id="ccAgent" class="select" style="width:100%;">
+                <option value="Unassigned">Unassigned</option>
+                ${AGENTS.map(a => `<option value="${a.name}" ${a.name === appState.settings.activeAgent ? 'selected' : ''}>${escapeHtml(a.name)}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Initial Internal Note</label>
+            <textarea id="ccNote" class="textarea" rows="3" placeholder="Details for internal support team..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+          <button class="btn btn-primary" onclick="submitCreateCase()">Create Case</button>
+        </div>
+      `);
+    }
+
+    function submitCreateCase() {
+      const refundId = document.getElementById('ccRefundId').value;
+      const title = (document.getElementById('ccTitle').value || '').trim() || `Support escalation for ${refundId}`;
+      const priority = document.getElementById('ccPriority').value;
+      const assignedAgent = document.getElementById('ccAgent').value;
+      const noteText = (document.getElementById('ccNote').value || '').trim();
+
+      const id = 'CASE-' + (401 + appState.cases.length);
+      appState.cases.unshift({
+        id,
+        refundId,
+        title,
+        priority,
+        status: assignedAgent === 'Unassigned' ? 'Open' : 'In Progress',
+        assignedAgent,
+        createdAt: NOW_REF.toISOString(),
+        notes: noteText ? [{ author: appState.settings.activeAgent, time: NOW_REF.toISOString(), text: noteText }] : [],
+        history: [{ time: NOW_REF.toISOString(), actor: appState.settings.activeAgent, event: `Case created (${priority} priority)` }]
+      });
+      saveState();
+      closeModal();
+      showToast(`Created ${id}`);
+      navigate('cases', id);
+    }
+
+    function openAddBankCodeModal() {
+      openModal(`
+        <div class="modal-header">
+          <span class="modal-title">Add Local Bank Code Mapping</span>
+          <button class="btn btn-sm btn-ghost" onclick="closeModal()">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label">Fictional Bank Code</label>
+            <input id="bcCode" class="input mono" style="width:100%;" placeholder="e.g. PB-UPI-808" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Raw Bank Message</label>
+            <input id="bcRaw" class="input" style="width:100%;" placeholder="e.g. VPA_HANDLE_FROZEN_BY_PSP" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Simple English Explanation</label>
+            <textarea id="bcExp" class="textarea" rows="2" placeholder="Explain clearly for support & stores..."></textarea>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+            <div class="form-group">
+              <label class="form-label">Category</label>
+              <input id="bcCat" class="input" style="width:100%;" value="Account Verification" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Urgency</label>
+              <select id="bcUrg" class="select" style="width:100%;">
+                <option value="Low">Low</option>
+                <option value="Medium" selected>Medium</option>
+                <option value="High">High</option>
+                <option value="Critical">Critical</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Recommended Next Action</label>
+            <textarea id="bcAct" class="textarea" rows="2" placeholder="Next step to resolve..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+          <button class="btn btn-primary" onclick="submitBankCode()">Save Mapping</button>
+        </div>
+      `);
+    }
+
+    function submitBankCode() {
+      const code = (document.getElementById('bcCode').value || '').trim().toUpperCase();
+      const rawMessage = (document.getElementById('bcRaw').value || '').trim();
+      const explanation = (document.getElementById('bcExp').value || '').trim();
+      const category = (document.getElementById('bcCat').value || '').trim();
+      const urgency = document.getElementById('bcUrg').value;
+      const recommendedAction = (document.getElementById('bcAct').value || '').trim();
+      if (!code || !explanation) {
+        showToast('Code and explanation are required', 'error');
+        return;
+      }
+      appState.bankDictionary.unshift({
+        code,
+        rawMessage: rawMessage || code,
+        explanation,
+        category: category || 'General',
+        recommendedAction: recommendedAction || 'Escalate to PayBridge Ops.',
+        urgency
+      });
+      bankLookupInput = code;
+      saveState();
+      closeModal();
+      showToast(`Added ${code} to Bank Intelligence`);
+      renderApp();
+    }
+
+    // =========================================================================
+    // 10. MAIN RENDER ORCHESTRATOR
+    // =========================================================================
+    function renderCurrentViewOnly() {
+      const main = document.getElementById('mainContent');
+      const focusId = document.activeElement ? document.activeElement.id : null;
+      const selStart = document.activeElement && typeof document.activeElement.selectionStart === 'number' ? document.activeElement.selectionStart : null;
+
+      if (currentView === 'dashboard') main.innerHTML = renderDashboard();
+      else if (currentView === 'all-refunds') main.innerHTML = renderRefundsTablePage(false);
+      else if (currentView === 'stuck-refunds') main.innerHTML = renderRefundsTablePage(true);
+      else if (currentView === 'refund-detail') main.innerHTML = renderRefundDetail();
+      else if (currentView === 'cases') main.innerHTML = renderCaseManagement();
+      else if (currentView === 'bank-intelligence') main.innerHTML = renderBankIntelligence();
+      else if (currentView === 'notifications') main.innerHTML = renderNotifications();
+      else if (currentView === 'store-portal') main.innerHTML = renderStorePortal();
+      else if (currentView === 'analytics') main.innerHTML = renderAnalytics();
+      else if (currentView === 'settings') main.innerHTML = renderSettings();
+
+      // Keep search input focus cleanly if typing inside table filter
+      if (focusId && document.getElementById(focusId)) {
+        const el = document.getElementById(focusId);
+        el.focus();
+        if (selStart !== null && el.setSelectionRange) el.setSelectionRange(selStart, selStart);
+      }
+    }
+
+    function renderApp() {
+      renderNavigation();
+      renderCurrentViewOnly();
+    }
+
+    // Initial boot
+    renderApp();
+  </script>
+</body>
+</html>
